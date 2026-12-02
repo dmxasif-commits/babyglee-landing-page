@@ -15,11 +15,11 @@ DELIVERY = "1–3 days"   # one delivery promise used everywhere (never "working
 PARTNERS = [("ToguMogu", "togumogu"), ("Shishu Poribohon", "shishu-poribohon"), ("Prelegant Mall", "prelegant-mall"), ("Rokomari", "rokomari")]
 
 PRODUCTS = [
-    dict(key="sky-blue", slug="bounce-sky-blue", img="sky-blue-yellow", name="Multi Color", short="Multi Color", color="#3fb4e8", price=1800, list=1800),   # Multi Color: full price, no discount
     dict(key="blue-beige", slug="bounce-blue-beige", img="blue-beige", name="Blue & Beige", short="Blue & Beige", color="#3d7fa5"),
     dict(key="grey", slug="bounce-grey", img="grey", name="Charcoal Grey", short="Charcoal Grey", color="#8a9096"),
     dict(key="navy-brown", slug="bounce-navy-brown", img="navy-brown", name="Dark Navy", short="Dark Navy", color="#26335a"),
     dict(key="black", slug="bounce-black", img="black", name="Black", short="Black", color="#262626"),
+    dict(key="sky-blue", slug="bounce-sky-blue", img="sky-blue-yellow", name="Multi Color", short="Multi Color", color="#3fb4e8", price=1800, list=1800),   # Multi Color: full price, no discount
 ]
 
 ICONS = {
