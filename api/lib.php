@@ -45,7 +45,7 @@ function migrate(PDO $pdo, bool $sqlite): void {
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     $ver = 0;
     try { $ver = (int) $pdo->query("SELECT v FROM settings WHERE k = 'schema_version'")->fetchColumn(); } catch (Throwable $e) { /* first run */ }
-    if ($ver >= 11) return;
+    if ($ver >= 12) return;
     if ($ver < 1) {
     $ai = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
@@ -63,8 +63,8 @@ function migrate(PDO $pdo, bool $sqlite): void {
         try { $pdo->exec($q); } catch (Throwable $e) { /* index already exists */ }
     }
     if (!(int) $pdo->query('SELECT COUNT(*) FROM products')->fetchColumn()) {
-        $seed = [['sky-blue', 'Multi Color', '#3fb4e8', 'sky-blue-yellow'], ['blue-beige', 'Blue & Beige', '#3d7fa5', 'blue-beige'], ['grey', 'Charcoal Grey', '#8a9096', 'grey'],
-            ['navy-brown', 'Dark Navy', '#26335a', 'navy-brown'], ['black', 'Black', '#262626', 'black']];
+        $seed = [['blue-beige', 'Blue & Beige', '#3d7fa5', 'blue-beige'], ['grey', 'Charcoal Grey', '#8a9096', 'grey'],
+            ['navy-brown', 'Dark Navy', '#26335a', 'navy-brown'], ['black', 'Black', '#262626', 'black'], ['sky-blue', 'Multi Color', '#3fb4e8', 'sky-blue-yellow']];
         $st = $pdo->prepare('INSERT INTO products (slug, sku, name, color, color_hex, img, price, list_price, price_usd, sizes, page, active, sort, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,1,?,?)');
         foreach ($seed as $i => $s) {
             $st->execute(['bounce-' . $s[0], 'BSTD-01-' . strtoupper($s[0]), 'Sneaker – ' . $s[1], $s[1], $s[2], 'img/' . $s[3] . '.webp', $s[0] === 'sky-blue' ? 1800 : 1290, 1800, 35, implode(',', BG_SIZES), '#shop', $i, now()]);
@@ -148,6 +148,14 @@ function migrate(PDO $pdo, bool $sqlite): void {
        Only while it still has the old 1,290 price, so a price you set yourself in Admin > Products is kept. */
     try { $pdo->exec("UPDATE products SET price = 1800, list_price = 1800 WHERE (slug = 'bounce-sky-blue' OR sku = 'BSTD-01-SKY-BLUE') AND price = 1290"); } catch (Throwable $e) { error_log('Babyglee migration 11: ' . $e->getMessage()); }
     set_setting('schema_version', '11');
+    /* version 12: the products without a discount go last, so Multi Color (full price, no discount) moves to the end of the list.
+       Only while it is still the first one, so an order you set yourself in Admin > Products is kept. */
+    try {
+        $mc = $pdo->query("SELECT id, sort FROM products WHERE slug = 'bounce-sky-blue' OR sku = 'BSTD-01-SKY-BLUE' ORDER BY id LIMIT 1")->fetch();
+        $mm = $pdo->query('SELECT MIN(sort) AS lo, MAX(sort) AS hi FROM products')->fetch();
+        if ($mc && (int) $mc['sort'] <= (int) $mm['lo']) $pdo->prepare('UPDATE products SET sort = ? WHERE id = ?')->execute([(int) $mm['hi'] + 1, $mc['id']]);
+    } catch (Throwable $e) { error_log('Babyglee migration 12: ' . $e->getMessage()); }
+    set_setting('schema_version', '12');
 }
 
 function now(): string { return date('Y-m-d H:i:s'); }

@@ -29,6 +29,12 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-02: Products without a discount go last (Multi Color moved to the end)
+- Backup of the live site before the change: `backups/site-2026-12-02-before-multicolor-last.zip`.
+- Multi Color (full price ৳1,800, no discount) is now the last product everywhere: the product grid, the hero showcase (the first shoe is now Blue & Beige) and the Admin → Products list. The discounted colours come first.
+- Existing shop: migration v12 moves Multi Color to the end of the order, only while it is still the first one (an order you set in Admin → Products is kept). Fresh installs seed it last too. The order can still be changed in Admin → Products ("Sort").
+- Files: `tools/build.py` (product order), `api/lib.php` (seed + migration 12), generated `assets/products.js`, `index.html`.
+
 ### 2026-12-02: Admin shows the old price only when there is a discount
 - Backup of the live site before the change: `backups/site-2026-12-02-before-old-price-display.zip`.
 - Admin → Products: the product list no longer shows a struck-through old price when it equals the price, and the "Old price" field is left empty (placeholder "empty = no discount") when there is no discount. Leave it empty to sell at the plain price; enter a higher number to show a discount. The storefront already shows a strike-through and "Save %" only when the old price is higher.
