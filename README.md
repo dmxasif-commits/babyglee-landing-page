@@ -29,6 +29,12 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-02: Multi Color sold at ৳1,800, no discount
+- Backup of the live site before the change: `backups/site-2026-12-02-before-multicolor-price.zip`.
+- **Multi Color** is now sold at its full price, **৳1,800**, with no discount: the old price equals the price, so its card shows no strike-through and no "Save %". The other four colours are unchanged (৳1,290, old price ৳1,800). Cart, checkout, the order total and the Purchase event use ৳1,800 (the event's item discount is 0). The international price (€35) is unchanged.
+- How it goes live: database migration (schema version 11) in `api/lib.php`, which runs by itself on the first request after the deploy. It changes only Multi Color and only while its price is still ৳1,290, so a price set in Admin → Products is never overwritten (tested: a colour priced ৳1,500 by hand stayed at ৳1,500). New installs also start with Multi Color at ৳1,800. The static product data in `tools/build.py` (used when the backend is off) has the same price. To change it later: Admin → Products → Multi Color → Price / Old price.
+- The hero price box is unchanged: it shows the lowest price (৳1,290) with the old price ৳1,800, which is the offer of the other four colours.
+
 ### 2026-11-20: Purchase value includes delivery; tracking only on the real domain
 - Backup of the live site before the change: `backups/site-2026-11-20-before-purchase-value.zip`.
 - **Purchase `value` = what the customer pays** (products + delivery): 1,350 inside Dhaka, 1,410 outside, for one pair. `shipping` stays the real delivery charge (60 / 120), currency BDT, items keep their own prices. Before, `value` was the product value only. The same value is sent by the browser event, the Meta Conversions API copy and the server GTM copy, so they merge as one purchase. Files: `assets/main.js`, `api/capi.php`, `api/dispatch.php`, `docs/meta-tracking.md`.
