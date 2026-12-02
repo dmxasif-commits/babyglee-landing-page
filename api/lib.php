@@ -45,7 +45,7 @@ function migrate(PDO $pdo, bool $sqlite): void {
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     $ver = 0;
     try { $ver = (int) $pdo->query("SELECT v FROM settings WHERE k = 'schema_version'")->fetchColumn(); } catch (Throwable $e) { /* first run */ }
-    if ($ver >= 10) return;
+    if ($ver >= 11) return;
     if ($ver < 1) {
     $ai = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
@@ -67,7 +67,7 @@ function migrate(PDO $pdo, bool $sqlite): void {
             ['navy-brown', 'Dark Navy', '#26335a', 'navy-brown'], ['black', 'Black', '#262626', 'black']];
         $st = $pdo->prepare('INSERT INTO products (slug, sku, name, color, color_hex, img, price, list_price, price_usd, sizes, page, active, sort, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,1,?,?)');
         foreach ($seed as $i => $s) {
-            $st->execute(['bounce-' . $s[0], 'BSTD-01-' . strtoupper($s[0]), 'Sneaker – ' . $s[1], $s[1], $s[2], 'img/' . $s[3] . '.webp', 1290, 1800, 35, implode(',', BG_SIZES), '#shop', $i, now()]);
+            $st->execute(['bounce-' . $s[0], 'BSTD-01-' . strtoupper($s[0]), 'Sneaker – ' . $s[1], $s[1], $s[2], 'img/' . $s[3] . '.webp', $s[0] === 'sky-blue' ? 1800 : 1290, 1800, 35, implode(',', BG_SIZES), '#shop', $i, now()]);
         }
     }
     }
@@ -144,6 +144,10 @@ function migrate(PDO $pdo, bool $sqlite): void {
         }
     } catch (Throwable $e) { /* reviews table missing: nothing to seed */ }
     set_setting('schema_version', '10');
+    /* version 11: Multi Color is sold at its full price, 1,800 taka, without a discount: the old price equals the price, so the shop shows no strike-through and no "Save %".
+       Only while it still has the old 1,290 price, so a price you set yourself in Admin > Products is kept. */
+    try { $pdo->exec("UPDATE products SET price = 1800, list_price = 1800 WHERE (slug = 'bounce-sky-blue' OR sku = 'BSTD-01-SKY-BLUE') AND price = 1290"); } catch (Throwable $e) { error_log('Babyglee migration 11: ' . $e->getMessage()); }
+    set_setting('schema_version', '11');
 }
 
 function now(): string { return date('Y-m-d H:i:s'); }

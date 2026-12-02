@@ -11,7 +11,7 @@ window.BG_PRODUCTS = {
   "sku": "BSTD-01-SKY-BLUE",
   "color": "Multi Color",
   "colorHex": "#3fb4e8",
-  "price": 1290,
+  "price": 1800,
   "listPrice": 1800,
   "priceUsd": 35,
   "sizes": [
