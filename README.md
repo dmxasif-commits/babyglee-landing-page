@@ -29,6 +29,11 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-02: Admin shows the old price only when there is a discount
+- Backup of the live site before the change: `backups/site-2026-12-02-before-old-price-display.zip`.
+- Admin → Products: the product list no longer shows a struck-through old price when it equals the price, and the "Old price" field is left empty (placeholder "empty = no discount") when there is no discount. Leave it empty to sell at the plain price; enter a higher number to show a discount. The storefront already shows a strike-through and "Save %" only when the old price is higher.
+- Files: `admin/index.php`.
+
 ### 2026-12-02: Multi Color sold at ৳1,800, no discount
 - Backup of the live site before the change: `backups/site-2026-12-02-before-multicolor-price.zip`.
 - **Multi Color** is now sold at its full price, **৳1,800**, with no discount: the old price equals the price, so its card shows no strike-through and no "Save %". The other four colours are unchanged (৳1,290, old price ৳1,800). Cart, checkout, the order total and the Purchase event use ৳1,800 (the event's item discount is 0). The international price (€35) is unchanged.
