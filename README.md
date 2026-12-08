@@ -29,6 +29,11 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-08: Hero price box shows the price range
+- Backup of the live site before the change: `backups/site-2026-12-08-before-hero-price-range.zip`.
+- The price box in the hero no longer shows one price with a struck-through old price (it read as if every colour cost ৳1,290). It now shows the range of the colour prices, e.g. "৳1,290 – ৳1,790" (Cash on Delivery); if all colours cost the same it shows that single price. It follows the prices set in Admin → Products automatically.
+- Files: `tools/build.py` (static hero + `price_range()`), `assets/main.js` (live range), `assets/style.css` (hero price box stacks on one line per row), generated `index.html`.
+
 ### 2026-12-02: Products without a discount go last (Multi Color moved to the end)
 - Backup of the live site before the change: `backups/site-2026-12-02-before-multicolor-last.zip`.
 - Multi Color (full price ৳1,800, no discount) is now the last product everywhere: the product grid, the hero showcase (the first shoe is now Blue & Beige) and the Admin → Products list. The discounted colours come first.

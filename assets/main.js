@@ -435,7 +435,7 @@ function showAdded(slug, size, added) {
 if (page === 'landing') {
   /* hero price follows the admin catalogue */
   const slugsAll = Object.keys(PR);
-  if (slugsAll.length) { const pt = $('.hero .price-tag'); if (pt) { const lo = Math.min(...slugsAll.map(priceOf)), hi = Math.max(...slugsAll.map(listOf)); $('b', pt).textContent = fmt(lo); const s = $('s', pt); s.textContent = fmt(hi); s.hidden = !(hi > lo); } const un = $('.hero .usd-note b'); if (un) un.textContent = '€' + Math.max(...slugsAll.map(usdOf)); }
+  if (slugsAll.length) { const pt = $('.hero .price-tag'); if (pt) { const ps = slugsAll.map(priceOf), lo = Math.min(...ps), hi = Math.max(...ps); $('b', pt).textContent = hi > lo ? fmt(lo) + ' – ' + fmt(hi) : fmt(lo); } const un = $('.hero .usd-note b'); if (un) un.textContent = '€' + Math.max(...slugsAll.map(usdOf)); }
   const grid = $('#grid'), slugs = slugsAll, listId = 'landing', listName = 'Landing - Bounce series';
   grid.innerHTML = slugs.length ? slugs.map(s => cardHTML(s, PR[s])).join('') : '<p class="empty-note">No products are available right now. Please check back soon.</p>';
   $$('.pc', grid).forEach(c => { const b = $('[data-open-size]', c); b.sizeTarget = eu => { const r = $(`input[value="${eu}"]`, c); if (r && !r.disabled) { r.checked = true; $('.err', c).textContent = ''; } }; });

@@ -55,6 +55,10 @@ def ic(n, cls=""):
 def fmt(n):
     return f"৳{n:,}"
 
+def price_range(ps):
+    lo, hi = min(ps), max(ps)
+    return fmt(lo) if lo == hi else f"{fmt(lo)} – {fmt(hi)}"
+
 # ---------- size data ----------
 def age_band(eu):
     if eu <= 23: return "≈ 1–2 yrs"
@@ -378,7 +382,7 @@ def page_index():
       <h1>Designed for active,<br><span class="grad">healthy feet development.</span></h1>
       <p class="lead">Many kids wear generic sneakers that harm their developing feet. Babyglee® offers premium sneakers at an accessible price so your child can play comfortably and grow healthy.</p>
       <div class="cta"><a class="btn lg" href="#shop">Choose your pair</a><button class="btn lg ghost" type="button" data-open-size>Find my kid's size</button></div>
-      <div class="price-tag"><s>{fmt(LIST)}</s><b>{fmt(PRICE)}</b><span>(Cash on Delivery)</span></div>
+      <div class="price-tag"><b>{price_range([p.get("price", PRICE) for p in PRODUCTS])}</b><span>(Cash on Delivery)</span></div>
       <p class="usd-note">International price: <b>€{PRICE_INTL}</b></p>
     </div>
     {showcase_block()}
