@@ -15,11 +15,11 @@ DELIVERY = "1–3 days"   # one delivery promise used everywhere (never "working
 PARTNERS = [("ToguMogu", "togumogu"), ("Shishu Poribohon", "shishu-poribohon"), ("Prelegant Mall", "prelegant-mall"), ("Rokomari", "rokomari")]
 
 PRODUCTS = [
-    dict(key="sky-blue", slug="bounce-sky-blue", img="sky-blue-yellow", name="Multi Color", short="Multi Color", color="#3fb4e8", price=1800, list=1800),   # Multi Color: full price, no discount
     dict(key="blue-beige", slug="bounce-blue-beige", img="blue-beige", name="Blue & Beige", short="Blue & Beige", color="#3d7fa5"),
     dict(key="grey", slug="bounce-grey", img="grey", name="Charcoal Grey", short="Charcoal Grey", color="#8a9096"),
     dict(key="navy-brown", slug="bounce-navy-brown", img="navy-brown", name="Dark Navy", short="Dark Navy", color="#26335a"),
     dict(key="black", slug="bounce-black", img="black", name="Black", short="Black", color="#262626"),
+    dict(key="sky-blue", slug="bounce-sky-blue", img="sky-blue-yellow", name="Multi Color", short="Multi Color", color="#3fb4e8", price=1800, list=1800),   # Multi Color: full price, no discount
 ]
 
 ICONS = {
@@ -54,6 +54,10 @@ def ic(n, cls=""):
 
 def fmt(n):
     return f"৳{n:,}"
+
+def price_range(ps):
+    lo, hi = min(ps), max(ps)
+    return fmt(lo) if lo == hi else f"{fmt(lo)} – {fmt(hi)}"
 
 # ---------- size data ----------
 def age_band(eu):
@@ -378,7 +382,7 @@ def page_index():
       <h1>Designed for active,<br><span class="grad">healthy feet development.</span></h1>
       <p class="lead">Many kids wear generic sneakers that harm their developing feet. Babyglee® offers premium sneakers at an accessible price so your child can play comfortably and grow healthy.</p>
       <div class="cta"><a class="btn lg" href="#shop">Choose your pair</a><button class="btn lg ghost" type="button" data-open-size>Find my kid's size</button></div>
-      <div class="price-tag"><s>{fmt(LIST)}</s><b>{fmt(PRICE)}</b><span>(Cash on Delivery)</span></div>
+      <div class="price-tag"><b>{price_range([p.get("price", PRICE) for p in PRODUCTS])}</b><span>(Cash on Delivery)</span></div>
       <p class="usd-note">International price: <b>€{PRICE_INTL}</b></p>
     </div>
     {showcase_block()}
