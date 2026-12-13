@@ -29,6 +29,13 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-14: New Macaw photos (4:3) and fixed slider ratio
+- Backup of the live site before the change: `backups/site-2026-12-14-before-macaw-photos.zip`.
+- The 7 Macaw photos were replaced with the owner's new 4:3 landscape photos (resized to 1200x900 WebP, 47-87 KB each). Same file names `img/macaw-1..7.webp`, so no Admin change is needed. Order: box + both shoes first, then the top view, shoe on box, front pair, back view, flat lay, box beside the shoes.
+- The card slider now has a fixed 4:3 ratio, so the photos fill it with no dark side bars and no cropping on every phone width. Cards still fit one screen (checked at 360x640, 390x664, 390x780).
+- The hero slide keeps the previous Macaw photo (saved as `img/macaw-hero.webp`, set in `tools/build.py` as `hero_img`); only the product card slider uses the new photos.
+- Files: `img/macaw-1..7.webp`, `img/macaw-hero.webp`, `assets/style.css`, `tools/build.py`, `index.html`.
+
 ### 2026-12-14: Macaw photos no longer cropped
 - Backup of the live site before the change: `backups/site-2026-12-14-before-macaw-fit.zip`.
 - The photo slider cut the top and bottom of the (portrait) Macaw photos. They are now shown whole (`object-fit: contain`) on a dark background that matches the photos, so the full shoe and box are visible. Files: `assets/style.css`.
