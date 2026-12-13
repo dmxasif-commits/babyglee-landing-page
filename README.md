@@ -29,6 +29,13 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-13: Hero price per slide, trust signals on the cards, plain user_data
+- Backup of the live site before the change: `backups/site-2026-12-13-before-fixlist.zip`.
+- **Hero price:** the range is gone. The price box shows the price of the product on the front slide and changes with the slide (Macaw ৳2,190 … from Admin → Products). The "International price" line follows the slide too and is hidden for Macaw (no € price).
+- **Trust signals on every product card, above Add to cart:** review count line (Admin → Settings → "Review count line", default "500+ reviews", empty = hidden), "Cash on Delivery", and "Delivery: Inside Dhaka ৳X / Outside Dhaka ৳Y". The delivery amounts are read from Admin → Settings (Delivery inside / outside Dhaka), so they always match what is charged at checkout.
+- **Tracking:** `user_data` in the dataLayer is now plain text for GTM (Google user-provided data, Meta advanced matching): `ph` = 880 + 10 digits (no +, no leading 0), `em` (lower case, only if given), `fn`, `ln`, `ct` = district, `country` = `bd`; empty keys are left out; one `user_data` object per push, one email key. It is on `add_shipping_info`, `add_payment_info` and `purchase`; `begin_checkout` carries it only when the visitor's details are already known (an order placed earlier in the same tab), because the page opens before anything is typed. `purchase` always has `ecommerce.transaction_id`. `meta_user_data` (hashed) and `event_id` are unchanged. The old hashed Google `user_data` (sha256_* fields) is replaced; the order's tracking block no longer repeats `user_data` (the server builds its copy from the order).
+- Files: `assets/main.js`, `assets/tracking.js`, `assets/style.css`, `assets/config.js`, `tools/build.py`, `api/lib.php`, `api/live.php`, `admin/index.php`, generated `index.html`.
+
 ### 2026-12-13: New exclusive product, Macaw Series (first in the shop, hero focus)
 - Backup of the live site before the change: `backups/site-2026-12-13-before-macaw.zip`.
 - New product **Macaw Series** (illustrated Macaw box), EU sizes 26–30 only, ৳2,190 with old price ৳4,500 (as on the main store listing), SKU `BMAC-01-MACAW`, label "New · Exclusive", 7 photos (`img/macaw-1.webp` … `macaw-7.webp`). No € price is shown for it. Stock is not counted.

@@ -275,6 +275,7 @@ if ($isPost) {
             'gtm_id' => preg_match('/^GTM-[A-Z0-9]{4,12}$/', $g = strtoupper(trim((string) $_POST['gtm_id']))) ? $g : '',
             'gtm_src' => filter_var($s = trim((string) $_POST['gtm_src']), FILTER_VALIDATE_URL) && strpos($s, 'https://') === 0 ? $s : '',
             'whatsapp' => preg_replace('/\D/', '', (string) $_POST['whatsapp']) ?: BG_DEFAULTS['whatsapp'],
+            'reviews_label' => mb_substr(trim((string) ($_POST['reviews_label'] ?? '')), 0, 40),
             'delivery_dhaka' => (string) max(0, (int) $_POST['delivery_dhaka']), 'delivery_outside' => (string) max(0, (int) $_POST['delivery_outside']),
             'meta_pixel_id' => preg_replace('/\D/', '', (string) $_POST['meta_pixel_id']) ?? '',
             'meta_test_code' => preg_replace('/[^A-Za-z0-9]/', '', (string) $_POST['meta_test_code']) ?? '',
@@ -754,6 +755,7 @@ if ($page === 'settings') {
       <label>GTM container ID<input name="gtm_id" value="' . $s('gtm_id') . '" placeholder="GTM-XXXXXXX" autocapitalize="characters"></label>
       <label>Server-side GTM loader URL (optional)<input name="gtm_src" value="' . $s('gtm_src') . '" placeholder="https://sgtm.yourdomain.com/gtm.js" inputmode="url"></label>
       <h2>Delivery &amp; contact</h2><div class="f2"><label>Delivery inside Dhaka (৳)<input type="number" name="delivery_dhaka" min="0" inputmode="numeric" value="' . $s('delivery_dhaka') . '"></label><label>Delivery outside Dhaka (৳)<input type="number" name="delivery_outside" min="0" inputmode="numeric" value="' . $s('delivery_outside') . '"></label></div>
+      <label>Review count line on the product cards (e.g. 500+ reviews; empty = not shown)<input name="reviews_label" maxlength="40" value="' . $s('reviews_label') . '"></label>
       <label>WhatsApp number (with country code, digits only)<input name="whatsapp" value="' . $s('whatsapp') . '" inputmode="numeric"></label>
       <h2>Invoice &amp; sticker details</h2><div class="f2"><label>Business name<input name="biz_name" maxlength="80" value="' . $s('biz_name') . '"></label><label>Phone on invoice<input name="biz_phone" maxlength="40" value="' . $s('biz_phone') . '"></label></div>
       <label>Address on invoice<input name="biz_address" maxlength="200" value="' . $s('biz_address') . '"></label><label>Note at the bottom of the invoice<input name="invoice_note" maxlength="300" value="' . $s('invoice_note') . '"></label>

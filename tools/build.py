@@ -58,9 +58,6 @@ def ic(n, cls=""):
 def fmt(n):
     return f"৳{n:,}"
 
-def price_range(ps):
-    lo, hi = min(ps), max(ps)
-    return fmt(lo) if lo == hi else f"{fmt(lo)} – {fmt(hi)}"
 
 # ---------- size data ----------
 def age_band(eu):
@@ -370,9 +367,9 @@ def showcase_block():
     def sc_item(i, p):
         hi = ' fetchpriority="high"' if i == 0 else ""
         if p.get("photo"):
-            return (f'<li class="sc-item is-photo" data-i="{i}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-photo"><img src="img/{p["img"]}.webp" alt="Babyglee {p["name"]} sneakers with the illustrated box" draggable="false"{hi}>'
+            return (f'<li class="sc-item is-photo" data-i="{i}" data-slug="{p["slug"]}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-photo"><img src="img/{p["img"]}.webp" alt="Babyglee {p["name"]} sneakers with the illustrated box" draggable="false"{hi}>'
                     f'<span class="sc-tag">{p.get("tag", "")}</span></div></li>')
-        return (f'<li class="sc-item" data-i="{i}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-shoe"><img src="img/{p["img"]}.webp" alt="Babyglee Bounce sneakers, {p["name"]}" draggable="false"{hi}></div><div class="sc-pod {pods[i % 5]}"></div></li>')
+        return (f'<li class="sc-item" data-i="{i}" data-slug="{p["slug"]}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-shoe"><img src="img/{p["img"]}.webp" alt="Babyglee Bounce sneakers, {p["name"]}" draggable="false"{hi}></div><div class="sc-pod {pods[i % 5]}"></div></li>')
     items = "".join(sc_item(i, p) for i, p in enumerate(PRODUCTS))
     dots = "".join(f'<button type="button" class="sc-dot" data-go="{i}" aria-label="Show {p["name"]}"></button>' for i, p in enumerate(PRODUCTS))
     return (f'<div class="hero-sc" role="group" aria-label="Babyglee sneakers"><div class="sc-scene" id="scScene"><div class="sc-arch a1"></div><div class="sc-arch a2"></div><div class="sc-light"></div>'
@@ -392,8 +389,8 @@ def page_index():
       <h1>Designed for active,<br><span class="grad">healthy feet development.</span></h1>
       <p class="lead">Many kids wear generic sneakers that harm their developing feet. Babyglee® offers premium sneakers at an accessible price so your child can play comfortably and grow healthy.</p>
       <div class="cta"><a class="btn lg" href="#shop">Choose your pair</a><button class="btn lg ghost" type="button" data-open-size>Find my kid's size</button></div>
-      <div class="price-tag"><b>{price_range([p.get("price", PRICE) for p in PRODUCTS])}</b><span>(Cash on Delivery)</span></div>
-      <p class="usd-note">International price: <b>€{PRICE_INTL}</b></p>
+      <div class="price-tag"><b>{fmt(PRODUCTS[0].get("price", PRICE))}</b><span>(Cash on Delivery)</span></div>
+      <p class="usd-note"{" hidden" if not PRODUCTS[0].get("usd", PRICE_INTL) else ""}>International price: <b>€{PRODUCTS[0].get("usd", PRICE_INTL)}</b></p>
     </div>
     {showcase_block()}
   </div>

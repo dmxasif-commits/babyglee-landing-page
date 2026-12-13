@@ -4,6 +4,7 @@ window.BG = {
   PRICE: 1290,                        // selling price (BDT)
   PRICE_USD: 35,                      // display only: international price in euro (€), no discount; the key keeps its old name
   LIST_PRICE: 1800,                   // crossed-out price (BDT)
+  REVIEWS_LABEL: '500+ reviews',      // review count line on the product cards (empty = hidden)
   DELIVERY: { dhaka: 80, outside: 130 }, // TODO: confirm delivery charges (BDT), placeholders
   ORDER_ENDPOINT: '',                 // REQUIRED before going live: backend URL that receives each order as JSON (empty = demo mode)
   GTM_ID: '',                         // Google Tag Manager web container, e.g. 'GTM-XXXXXXX'. All pixels/tags (GA4, Meta, Google Ads, Clarity) live inside GTM

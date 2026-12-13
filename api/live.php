@@ -38,6 +38,7 @@ $config = [
     'PRICE' => $prices ? min($prices) : 0, 'LIST_PRICE' => $lists ? max($lists) : 0, 'PRICE_USD' => $usd ? max($usd) : 0,
     'DELIVERY' => ['dhaka' => (int) setting('delivery_dhaka'), 'outside' => (int) setting('delivery_outside')],
     'ORDER_ENDPOINT' => $base . 'api/order.php', 'LEAD_ENDPOINT' => $base . 'api/lead.php',
+    'REVIEWS_LABEL' => setting('reviews_label'),
     'GTM_ID' => setting('gtm_id'), 'GTM_SRC' => setting('gtm_src'),
 ];
 echo "/* live from database */\nwindow.BG = " . json_encode($config, $flags) . ";\n";

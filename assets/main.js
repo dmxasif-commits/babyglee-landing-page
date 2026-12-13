@@ -87,7 +87,9 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
     it.style.filter = a < .6 ? 'none' : `brightness(${1 - Math.min(a, 2) * .07}) saturate(.92)`; it.style.pointerEvents = vis ? 'auto' : 'none';
     it.setAttribute('aria-hidden', a < .6 ? 'false' : 'true');
   });
-  const show = i => { cur = wrapIdx(i); place(); dots.forEach((d, k) => d.classList.toggle('on', k === cur)); const it = items[cur]; $('#scName').textContent = it.dataset.name; $('#scSw').style.background = it.dataset.color; };
+  const show = i => { cur = wrapIdx(i); place(); dots.forEach((d, k) => d.classList.toggle('on', k === cur)); const it = items[cur]; $('#scName').textContent = it.dataset.name; $('#scSw').style.background = it.dataset.color; heroPrice(it.dataset.slug); };
+  /* the hero price box shows the price of the product on the front slide (no range) */
+  const heroPrice = slug => { if (!slug || !PR[slug]) return; const pt = $('.hero .price-tag'); if (pt) $('b', pt).textContent = fmt(priceOf(slug)); const un = $('.hero .usd-note'); if (un) { const u = usdOf(slug); un.hidden = !u; $('b', un).textContent = '€' + u; } };
   const auto = () => { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) timer = setInterval(() => show(cur + 1), 4200); };
   $('.sc-nav.prev').onclick = () => { show(cur - 1); auto(); }; $('.sc-nav.next').onclick = () => { show(cur + 1); auto(); };
   dots.forEach(d => d.onclick = () => { show(+d.dataset.go); auto(); });
@@ -332,7 +334,7 @@ async function purchaseEvent(o, beforePush) {
 /* The same details go into the order so the server (Conversions API) can send the matching Purchase with the same event_id. */
 async function trackingBlock(cust, order) {
   const cd = await T.customerData(cust);
-  return Object.assign({ event_id: 'purchase_' + order.id, user_agent: navigator.userAgent, page_url: location.href, referrer: document.referrer, user_data: cd.user_data, meta_user_data: cd.meta_user_data, attribution: T.attribution() }, T.ids());
+  return Object.assign({ event_id: 'purchase_' + order.id, user_agent: navigator.userAgent, page_url: location.href, referrer: document.referrer, meta_user_data: cd.meta_user_data, attribution: T.attribution() }, T.ids());
 }
 function watchShipping(form, fields, getItems, area) {
   const go = () => { if (fired.has('ship') || !fields.silentValid()) return; fired.add('ship'); stageEvent('add_shipping_info', custOf(form), getItems(), area()); };
@@ -355,6 +357,7 @@ const cardHTML = (s, p) => {
     <div class="pc-price">${l > pr ? `<s>${fmt(l)}</s> ` : ''}<b>${fmt(pr)}</b>${l > pr ? `<span class="off">Save ${Math.round((l - pr) / l * 100)}%</span>` : ''}</div>
     ${usd ? `<p class="usd-line">€${usd} <span>international price</span></p>` : ''}
     <fieldset class="pc-sizes"><button type="button" class="btn block ghost find-size" data-open-size>${RULER} Find the right size<small>Enter your child's foot length in cm</small></button><legend>Choose size (EU)</legend><div class="szs">${chips}</div><small class="err"></small></fieldset>
+    <ul class="pc-trust">${BG.REVIEWS_LABEL ? `<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>${esc(BG.REVIEWS_LABEL)}</li>` : ''}<li><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Cash on Delivery</li><li><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>Delivery: Inside Dhaka ${fmt(BG.DELIVERY.dhaka)} / Outside Dhaka ${fmt(BG.DELIVERY.outside)}</li></ul>
     <div class="pc-buy"><div class="qty"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><output>1</output><button type="button" data-q="1" aria-label="Increase quantity">+</button></div>
       ${sold ? '<button class="btn" type="button" disabled>Sold out</button>' : `<button class="btn" type="button" data-add>${BAG} Add to cart</button>`}</div>
     <p class="pc-msg" role="status"></p></div></article>`;
@@ -435,7 +438,6 @@ function showAdded(slug, size, added) {
 if (page === 'landing') {
   /* hero price follows the admin catalogue */
   const slugsAll = Object.keys(PR);
-  if (slugsAll.length) { const pt = $('.hero .price-tag'); if (pt) { const ps = slugsAll.map(priceOf), lo = Math.min(...ps), hi = Math.max(...ps); $('b', pt).textContent = hi > lo ? fmt(lo) + ' – ' + fmt(hi) : fmt(lo); } const un = $('.hero .usd-note b'); if (un) un.textContent = '€' + Math.max(...slugsAll.map(usdOf)); }
   const grid = $('#grid'), slugs = slugsAll, listId = 'landing', listName = 'Landing - Bounce series';
   grid.innerHTML = slugs.length ? slugs.map(s => cardHTML(s, PR[s])).join('') : '<p class="empty-note">No products are available right now. Please check back soon.</p>';
   /* portrait photos (boxed-set shots) get a full-bleed card image instead of the cut-out style */
@@ -498,7 +500,11 @@ if (page === 'checkout') {
   onCartChange = draw; form.addEventListener('change', draw); draw();
   $('#coLines').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const k = b.closest('.cl').dataset.k, a = b.dataset.act; a === 'inc' ? change(k, 1) : a === 'dec' ? change(k, -1) : removeLine(k); });
   if (matchMedia('(max-width:980px)').matches) $('#sumD').open = false;
-  if (cart.length) { T.ecom('view_cart', { value: subtotal(), items: itemsOf(cart) }); T.ecom('begin_checkout', { value: subtotal(), items: itemsOf(cart) }, { page_type: 'checkout' }); }
+  if (cart.length) {
+    T.ecom('view_cart', { value: subtotal(), items: itemsOf(cart) });
+    /* begin_checkout fires when the page opens, before the customer has typed anything, so it carries user_data only when this visitor's details are already known (an order placed earlier in this tab); the later steps (add_shipping_info, add_payment_info) and the purchase always carry it. */
+    (async () => { const extra = { page_type: 'checkout' }; try { const lo = JSON.parse(sessionStorage.getItem('bg_last_order') || 'null'); if (lo && lo.phone) extra.user_data = (await T.customerData(lo)).user_data; } catch (e) {} T.ecom('begin_checkout', { value: subtotal(), items: itemsOf(cart) }, extra); })();
+  }
   const fields = bindFields(form); bindDistrict(form);
   watchShipping(form, fields, lines, area); watchLead(form, 'landing', lines);
   let sending = false;
