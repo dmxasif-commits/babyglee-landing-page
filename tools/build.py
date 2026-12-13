@@ -16,7 +16,7 @@ PARTNERS = [("ToguMogu", "togumogu"), ("Shishu Poribohon", "shishu-poribohon"), 
 
 PRODUCTS = [
     # Exclusive Macaw Series: first in the list, photo-based (boxed set), its own price and sizes (EU 26-30). Prices follow the main store listing.
-    dict(key="macaw", slug="macaw-series", img="macaw-1", photo=True, gallery=["macaw-1", "macaw-2", "macaw-3", "macaw-4", "macaw-5", "macaw-6", "macaw-7"], name="Macaw Series", short="Macaw Series", color="#2f5fae",
+    dict(key="macaw", slug="macaw-series", img="macaw-1", hero_img="macaw-hero", photo=True, gallery=["macaw-1", "macaw-2", "macaw-3", "macaw-4", "macaw-5", "macaw-6", "macaw-7"], name="Macaw Series", short="Macaw Series", color="#2f5fae",
          price=2190, list=4500, usd=0, sizes=list(range(26, 31)), sku="BMAC-01-MACAW", tag="New · Exclusive"),
     dict(key="blue-beige", slug="bounce-blue-beige", img="blue-beige", name="Blue & Beige", short="Blue & Beige", color="#3d7fa5"),
     dict(key="grey", slug="bounce-grey", img="grey", name="Charcoal Grey", short="Charcoal Grey", color="#8a9096"),
@@ -375,7 +375,7 @@ def showcase_block():
     def sc_item(i, p):
         hi = ' fetchpriority="high"' if i == 0 else ""
         if p.get("photo"):
-            return (f'<li class="sc-item is-photo" data-i="{i}" data-slug="{p["slug"]}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-photo"><img src="img/{p["img"]}.webp" alt="Babyglee {p["name"]} sneakers with the illustrated box" draggable="false"{hi}>'
+            return (f'<li class="sc-item is-photo" data-i="{i}" data-slug="{p["slug"]}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-photo"><img src="img/{p.get("hero_img", p["img"])}.webp" alt="Babyglee {p["name"]} sneakers with the illustrated box" draggable="false"{hi}>'
                     f'<span class="sc-tag">{p.get("tag", "")}</span></div></li>')
         return (f'<li class="sc-item" data-i="{i}" data-slug="{p["slug"]}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-shoe"><img src="img/{p["img"]}.webp" alt="Babyglee Bounce sneakers, {p["name"]}" draggable="false"{hi}></div><div class="sc-pod {pods[i % 5]}"></div></li>')
     items = "".join(sc_item(i, p) for i, p in enumerate(PRODUCTS))
