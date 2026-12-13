@@ -29,6 +29,10 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-14: Macaw photos no longer cropped
+- Backup of the live site before the change: `backups/site-2026-12-14-before-macaw-fit.zip`.
+- The photo slider cut the top and bottom of the (portrait) Macaw photos. They are now shown whole (`object-fit: contain`) on a dark background that matches the photos, so the full shoe and box are visible. Files: `assets/style.css`.
+
 ### 2026-12-14: One product card fits one phone screen, swipeable photos, "Select size" sheet
 - Backup of the live site before the change: `backups/site-2026-12-14-before-card-ux.zip`.
 - **One card per screen:** photo, name and price, size, trust line and quantity + Add to cart now fit in one phone screen (checked at 360x640, 390x664 and 390x780; every card is shorter than the space under the sticky header). The photo area is shorter, the price sits beside the name, and the trust lines are compact. Cards also stop right under the header when tapped from the hero.
