@@ -120,26 +120,29 @@
     return { ph: ph ? ph.digits : '', em: String(c.email || '').trim().toLowerCase(), fn: nm.first ? stripPunct(nm.first) : '', ln: nm.last ? stripPunct(nm.last) : '', ct: district ? stripPunct(district) : '' };
   }
 
-  /* Builds hashed customer data for Google (user_data) and Meta (meta_user_data). Everything hashed once, here. */
-  function customerData(c) {
+  /* Customer data for the dataLayer.
+     user_data      = plain text, as GTM expects it for Google (user-provided data) and the Meta Pixel (advanced matching); the tags hash it themselves:
+                      ph = 880 + 10 digits (no plus, no leading 0, no spaces), em = lower case (only when the customer gave one), fn / ln = first / last name, ct = district, country = bd.
+                      Keys that are empty are left out. Built once per event, one email key only.
+     meta_user_data = the same details SHA-256 hashed in the Meta format (used by the server-side Meta event), unchanged. */
+  function plainUserData(c) {
     c = c || {};
-    var ph = phoneParts(c.phone), nm = splitName(c.name), n = metaNorm(c), email = n.em;
-    var street = String(c.address || '').trim().toLowerCase(), district = String(c.district || '').trim();
-    return Promise.all([
-      ph ? sha256(ph.e164) : '', email ? sha256(email) : '', nm.first ? sha256(nm.first) : '', nm.last ? sha256(nm.last) : '', street ? sha256(street) : '',
-      n.ph ? sha256(n.ph) : '', n.fn ? sha256(n.fn) : '', n.ln ? sha256(n.ln) : '', n.ct ? sha256(n.ct) : '',
-      sha256('bd'), sha256(uid)
-    ]).then(function (r) {
-      var g = { address: { country: 'BD' } };
-      if (r[0]) g.sha256_phone_number = r[0];
-      if (r[1]) g.sha256_email_address = r[1];
-      if (r[2]) g.address.sha256_first_name = r[2];
-      if (r[3]) g.address.sha256_last_name = r[3];
-      if (r[4]) g.address.sha256_street = r[4];
-      if (district) g.address.city = district; if (district) g.address.region = district;
-      var m = { country: r[9], external_id: r[10] };
-      if (r[5]) m.ph = r[5]; if (r[1]) m.em = r[1]; if (r[6]) m.fn = r[6]; if (r[7]) m.ln = r[7]; if (r[8]) m.ct = r[8];
-      return { user_data: g, meta_user_data: m };
+    var ph = phoneParts(c.phone), words = String(c.name || '').trim().split(/\s+/).filter(Boolean), email = String(c.email || '').trim().toLowerCase(), district = String(c.district || '').trim();
+    var u = {};
+    if (ph) u.ph = ph.digits;
+    if (email) u.em = email;
+    if (words[0]) u.fn = words[0];
+    if (words.length > 1) u.ln = words.slice(1).join(' ');
+    if (district) u.ct = district;
+    u.country = 'bd';
+    return u;
+  }
+  function customerData(c) {
+    var n = metaNorm(c);
+    return Promise.all([n.ph ? sha256(n.ph) : '', n.em ? sha256(n.em) : '', n.fn ? sha256(n.fn) : '', n.ln ? sha256(n.ln) : '', n.ct ? sha256(n.ct) : '', sha256('bd'), sha256(uid)]).then(function (r) {
+      var m = { country: r[5], external_id: r[6] };
+      if (r[0]) m.ph = r[0]; if (r[1]) m.em = r[1]; if (r[2]) m.fn = r[2]; if (r[3]) m.ln = r[3]; if (r[4]) m.ct = r[4];
+      return { user_data: plainUserData(c), meta_user_data: m };
     });
   }
 
