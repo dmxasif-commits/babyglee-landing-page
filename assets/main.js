@@ -347,17 +347,25 @@ function watchShipping(form, fields, getItems, area) {
 const imgsOf = s => (PR[s] && PR[s].images && PR[s].images.length) ? PR[s].images : [PR[s].img];
 const BAG = '<svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>';
 const RULER = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 8v4M10 8v3M14 8v4M18 8v3"/></svg>';
+const CHEV = '<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg>';
 const cardHTML = (s, p) => {
   const pr = priceOf(s), l = listOf(s), usd = usdOf(s), ims = imgsOf(s), all = sizesOf(s) || [], out = outOf(s), sold = soldOut(s), low = p.low || {};
-  const chips = all.map(n => { const o = out.includes(n), lw = low[n] ? ` title="Only ${low[n]} left"` : (o ? ' title="Sold out"' : ''); return `<label class="szc${o ? ' out' : ''}${low[n] ? ' low' : ''}"${lw}><input type="radio" name="sz-${esc(s)}" value="${n}"${o ? ' disabled' : ''}><span>${n}</span></label>`; }).join('');
+  /* the size chips stay in the card as hidden radio buttons (they hold the choice); the customer picks in a bottom sheet from the "Select size" button */
+  const chips = all.map(n => { const o = out.includes(n); return `<label class="szc${o ? ' out' : ''}${low[n] ? ' low' : ''}"><input type="radio" name="sz-${esc(s)}" value="${n}"${o ? ' disabled' : ''}><span>${n}</span></label>`; }).join('');
+  const gal = ims.length > 1;
+  const media = gal
+    ? `<div class="pc-gal"><div class="pc-track" tabindex="0" aria-label="Photos of ${esc(p.title)}">${ims.map((u, i) => `<div class="gs"><img class="pc-main" src="${esc(u)}" alt="${esc(p.title)}, photo ${i + 1}"${i ? ' loading="lazy"' : ''} draggable="false"></div>`).join('')}</div>
+      <button type="button" class="gal-nav prev" aria-label="Previous photo">${CHEV}</button><button type="button" class="gal-nav next" aria-label="Next photo">${CHEV}</button>
+      <div class="gal-dots">${ims.map((u, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>`
+    : `<img class="pc-main" src="${esc(ims[0])}" alt="${esc(p.title)}" loading="lazy">`;
   return `<article class="pc${sold ? ' is-sold' : ''}${p.tag ? ' is-excl' : ''}" id="p-${esc(s)}" data-slug="${esc(s)}">
-  <div class="pc-img${p.tag ? ' has-tag' : ''}"><span class="sw" style="background:${esc(p.colorHex || '#24babc')}"></span>${p.tag ? `<span class="pc-tag">${esc(p.tag)}</span>` : ''}<span class="pc-in"></span><img class="pc-main" src="${esc(ims[0])}" alt="${esc(p.title)}" loading="lazy">
-    ${ims.length > 1 ? `<div class="thumbs">${ims.map((u, i) => `<button type="button" class="th${i ? '' : ' on'}" data-img="${esc(u)}" aria-label="Photo ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>
-  <div class="pc-body"><h3>${esc(p.title.replace(/^Babyglee\s+/, ''))}</h3>
-    <div class="pc-price">${l > pr ? `<s>${fmt(l)}</s> ` : ''}<b>${fmt(pr)}</b>${l > pr ? `<span class="off">Save ${Math.round((l - pr) / l * 100)}%</span>` : ''}</div>
+  <div class="pc-img${p.tag ? ' has-tag' : ''}${gal ? ' gal' : ''}"><span class="sw" style="background:${esc(p.colorHex || '#24babc')}"></span>${p.tag ? `<span class="pc-tag">${esc(p.tag)}</span>` : ''}<span class="pc-in"></span>${media}</div>
+  <div class="pc-body"><div class="pc-head"><h3>${esc(p.title.replace(/^Babyglee\s+/, ''))}</h3>
+    <div class="pc-price">${l > pr ? `<s>${fmt(l)}</s> ` : ''}<b>${fmt(pr)}</b>${l > pr ? `<span class="off">Save ${Math.round((l - pr) / l * 100)}%</span>` : ''}</div></div>
     ${usd ? `<p class="usd-line">€${usd} <span>international price</span></p>` : ''}
-    <fieldset class="pc-sizes"><button type="button" class="btn block ghost find-size" data-open-size>${RULER} Find the right size<small>Enter your child's foot length in cm</small></button><legend>Choose size (EU)</legend><div class="szs">${chips}</div><small class="err"></small></fieldset>
-    <ul class="pc-trust">${BG.REVIEWS_LABEL ? `<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>${esc(BG.REVIEWS_LABEL)}</li>` : ''}<li><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Cash on Delivery</li><li><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>Delivery: Inside Dhaka ${fmt(BG.DELIVERY.dhaka)} / Outside Dhaka ${fmt(BG.DELIVERY.outside)}</li></ul>
+    <fieldset class="pc-sizes"><legend class="sr">Choose size (EU)</legend><div class="szs" hidden>${chips}</div>
+      <button type="button" class="size-pick" data-pick aria-haspopup="dialog"><span class="sp-t">Select size</span><span class="sp-s">EU ${all.length ? all[0] + '–' + all[all.length - 1] : ''}</span>${CHEV}</button><small class="err"></small></fieldset>
+    <ul class="pc-trust">${BG.REVIEWS_LABEL ? `<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>${esc(BG.REVIEWS_LABEL)}</li>` : ''}<li><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Cash on Delivery</li><li class="dl"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>Delivery: Inside Dhaka ${fmt(BG.DELIVERY.dhaka)} / Outside Dhaka ${fmt(BG.DELIVERY.outside)}</li></ul>
     <div class="pc-buy"><div class="qty"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><output>1</output><button type="button" data-q="1" aria-label="Increase quantity">+</button></div>
       ${sold ? '<button class="btn" type="button" disabled>Sold out</button>' : `<button class="btn" type="button" data-add>${BAG} Add to cart</button>`}</div>
     <p class="pc-msg" role="status"></p></div></article>`;
@@ -440,27 +448,51 @@ if (page === 'landing') {
   const slugsAll = Object.keys(PR);
   const grid = $('#grid'), slugs = slugsAll, listId = 'landing', listName = 'Landing - Bounce series';
   grid.innerHTML = slugs.length ? slugs.map(s => cardHTML(s, PR[s])).join('') : '<p class="empty-note">No products are available right now. Please check back soon.</p>';
-  /* portrait photos (boxed-set shots) get a full-bleed card image instead of the cut-out style */
-  $$('.pc-main', grid).forEach(im => { const f = () => { if (im.naturalHeight > im.naturalWidth * 1.1) im.closest('.pc-img').classList.add('photo'); }; if (im.complete && im.naturalWidth) f(); else im.addEventListener('load', f, { once: true }); });
-  $$('.pc', grid).forEach(c => { const b = $('[data-open-size]', c); b.sizeTarget = eu => { const r = $(`input[value="${eu}"]`, c); if (r && !r.disabled) { r.checked = true; $('.err', c).textContent = ''; } }; });
   const touched = new Set();
   const touch = c => { const s = c.dataset.slug; if (touched.has(s)) return; touched.add(s); T.ecom('select_item', { item_list_id: listId, item_list_name: listName, items: [T.item(s, { index: slugs.indexOf(s), listId, listName })] }); };
   grid.addEventListener('click', e => {
     const c = e.target.closest('.pc'); if (!c) return; const s = c.dataset.slug;
-    const th = e.target.closest('.th'); if (th) { $('.pc-main', c).src = th.dataset.img; $$('.th', c).forEach(x => x.classList.toggle('on', x === th)); touch(c); return; }
+    const gn = e.target.closest('.gal-nav'); if (gn) { const tr = $('.pc-track', c); tr.scrollBy({ left: (gn.classList.contains('next') ? 1 : -1) * tr.clientWidth, behavior: 'smooth' }); touch(c); return; }
+    if (e.target.closest('[data-pick]')) { openPick(c); touch(c); return; }
     const q = e.target.closest('[data-q]'); if (q) { const o = $('.qty output', c); o.textContent = Math.max(1, Math.min(10, +o.textContent + +q.dataset.q)); touch(c); return; }
     if (!e.target.closest('[data-add]')) return;
     const r = $('input:checked', c);
-    if (!r) { $('.err', c).textContent = 'Please select a size'; const b = $('.szs', c); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
+    if (!r) { $('.err', c).textContent = 'Please select a size'; openPick(c); return; }
     const o = $('.qty output', c), n = +o.textContent, size = +r.value;
     const added = addToCart(s, size, n); touch(c);
     if (!added) { $('.pc-msg', c).innerHTML = `You already have the maximum of 10 pairs in EU ${size}. <a href="checkout.html">Checkout</a> or pick another size.`; return; }
-    o.textContent = '1'; r.checked = false;
+    o.textContent = '1'; r.checked = false; markPick(c);
     const btn = $('[data-add]', c); btn.classList.add('added'); btn.innerHTML = 'Added ✓'; setTimeout(() => { btn.classList.remove('added'); btn.innerHTML = BAG + ' Add to cart'; }, 1400);
     $('.pc-msg', c).innerHTML = `EU ${size} × ${added} added${added < n ? ' (maximum 10 per size)' : ''}. <a href="checkout.html">Checkout</a> or pick another size or colour.`;
     showAdded(s, size, added);
   });
   grid.addEventListener('change', e => { if (!e.target.matches('input[type=radio]')) return; const c = e.target.closest('.pc'); $('.err', c).textContent = ''; touch(c); T.push({ event: 'select_size', item_id: PR[c.dataset.slug].sku, size: 'EU ' + e.target.value }); });
+
+  /* ---------- size picker: the card shows one "Select size" button; the sizes open in a bottom sheet ---------- */
+  const pickSheet = $('#pickSheet'); let pickCard = null;
+  function markPick(c) {
+    const r = $('input:checked', c), b = $('.size-pick', c); if (!b) return;
+    const v = $$('input', c).map(x => +x.value);
+    b.classList.toggle('has', !!r);
+    $('.sp-t', b).textContent = r ? 'Size: EU ' + r.value : 'Select size';
+    $('.sp-s', b).textContent = r ? 'Change' : (v.length ? 'EU ' + v[0] + '–' + v[v.length - 1] : '');
+  }
+  function pickSize(c, eu) { const r = $(`input[value="${eu}"]`, c); if (r && !r.disabled) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); markPick(c); } }
+  function openPick(c) {
+    if (!pickSheet) return; pickCard = c;
+    $('#pkName').textContent = $('h3', c).textContent;
+    const cur = $('input:checked', c);
+    $('#pkGrid').innerHTML = $$('.szc', c).map(l => { const r = $('input', l), n = r.value, o = r.disabled, lw = l.classList.contains('low'); return `<button type="button" class="pk-chip${o ? ' out' : ''}${lw ? ' low' : ''}${cur && cur.value === n ? ' on' : ''}" data-eu="${n}"${o ? ' disabled' : ''}>${n}${o ? '<small>sold out</small>' : ''}</button>`; }).join('');
+    const fb = $('[data-open-size]', pickSheet); fb.sizeTarget = eu => { pickSize(c, eu); closeSheet(pickSheet); };
+    openSheet(pickSheet);
+  }
+  if (pickSheet) pickSheet.addEventListener('click', e => { const b = e.target.closest('.pk-chip'); if (!b || b.disabled || !pickCard) return; pickSize(pickCard, b.dataset.eu); closeSheet(pickSheet); });
+  /* photo slider: swipe or arrows; the dots and the arrows follow the position */
+  $$('.pc-track', grid).forEach(tr => {
+    const c = tr.closest('.pc'), dots = $$('.gal-dots i', c), pv = $('.gal-nav.prev', c), nx = $('.gal-nav.next', c);
+    const sync = () => { const i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); pv.classList.toggle('off', i <= 0); nx.classList.toggle('off', i >= dots.length - 1); };
+    tr.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true }); sync();
+  });
   const sendList = () => T.ecom('view_item_list', { item_list_id: listId, item_list_name: listName, items: slugs.map((s, n) => T.item(s, { index: n, listId, listName })) });
   /* the list counts as seen when its first product card shows (the whole grid is taller than a small phone screen, so it can never be 15% visible there) */
   const firstCard = grid.firstElementChild;
