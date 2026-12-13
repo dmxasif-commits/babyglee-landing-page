@@ -15,6 +15,9 @@ DELIVERY = "1–3 days"   # one delivery promise used everywhere (never "working
 PARTNERS = [("ToguMogu", "togumogu"), ("Shishu Poribohon", "shishu-poribohon"), ("Prelegant Mall", "prelegant-mall"), ("Rokomari", "rokomari")]
 
 PRODUCTS = [
+    # Exclusive Macaw Series: first in the list, photo-based (boxed set), its own price and sizes (EU 26-30). Prices follow the main store listing.
+    dict(key="macaw", slug="macaw-series", img="macaw-1", photo=True, gallery=["macaw-1", "macaw-2", "macaw-3", "macaw-4", "macaw-5", "macaw-6", "macaw-7"], name="Macaw Series", short="Macaw Series", color="#2f5fae",
+         price=2190, list=4500, usd=0, sizes=list(range(26, 31)), sku="BMAC-01-MACAW", tag="New · Exclusive"),
     dict(key="blue-beige", slug="bounce-blue-beige", img="blue-beige", name="Blue & Beige", short="Blue & Beige", color="#3d7fa5"),
     dict(key="grey", slug="bounce-grey", img="grey", name="Charcoal Grey", short="Charcoal Grey", color="#8a9096"),
     dict(key="navy-brown", slug="bounce-navy-brown", img="navy-brown", name="Dark Navy", short="Dark Navy", color="#26335a"),
@@ -161,7 +164,7 @@ def why_section():
 FAQ = [
  ("What is Babyglee?", "Babyglee is your destination for high-quality, comfortable and stylish shoes for children aged 1 to 10 years. We focus on durable, safe and supportive footwear for all occasions."),
  ("How do I find the right shoe size?", "Use our size guide: measure your child's foot, type the length in cm and we suggest the size. The insole should be your child's foot length + 1 cm (shown in cm and inches in the size table). For wide feet or thick socks, go one size up. We also confirm the size with you by call or message before shipping."),
- ("Which sizes do you have?", "The Bounce series comes in EU sizes 21 to 36, suitable for roughly ages 1 to 10."),
+ ("Which sizes do you have?", "The Bounce series comes in EU sizes 21 to 36, suitable for roughly ages 1 to 10. The exclusive Macaw Series comes in EU sizes 26 to 30."),
  ("How do I place an order?", "Choose a size for each colour you like, add them to your cart, then check out once with your delivery details. We call you to confirm your sizes and delivery before shipping."),
  ("Where do you deliver from, and how long does it take?", f"Our head office is in Dhaka, Bangladesh, and we deliver to homes across Bangladesh, inside and outside Dhaka. Delivery takes {DELIVERY} everywhere."),
  ("What are the shipping costs?", "The delivery charge for inside Dhaka and outside Dhaka is shown at checkout before you confirm your order. Full details are on our Shipping &amp; Returns page."),
@@ -364,21 +367,28 @@ def partners_block():
 def showcase_block():
     # 3D showcase inside the hero (replaces the single-photo stage): every pair stands on its own CSS podium. Swipe / arrows / dots; tap the front pair to go to the shop.
     pods = ["mint", "cream", "sage", "cream", "mint"]
-    items = "".join(f'<li class="sc-item" data-i="{i}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-shoe"><img src="img/{p["img"]}.webp" alt="Babyglee Bounce sneakers, {p["name"]}" draggable="false"{" fetchpriority=\"high\"" if i == 0 else ""}></div><div class="sc-pod {pods[i % 5]}"></div></li>' for i, p in enumerate(PRODUCTS))
+    def sc_item(i, p):
+        hi = ' fetchpriority="high"' if i == 0 else ""
+        if p.get("photo"):
+            return (f'<li class="sc-item is-photo" data-i="{i}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-photo"><img src="img/{p["img"]}.webp" alt="Babyglee {p["name"]} sneakers with the illustrated box" draggable="false"{hi}>'
+                    f'<span class="sc-tag">{p.get("tag", "")}</span></div></li>')
+        return (f'<li class="sc-item" data-i="{i}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-shoe"><img src="img/{p["img"]}.webp" alt="Babyglee Bounce sneakers, {p["name"]}" draggable="false"{hi}></div><div class="sc-pod {pods[i % 5]}"></div></li>')
+    items = "".join(sc_item(i, p) for i, p in enumerate(PRODUCTS))
     dots = "".join(f'<button type="button" class="sc-dot" data-go="{i}" aria-label="Show {p["name"]}"></button>' for i, p in enumerate(PRODUCTS))
-    return (f'<div class="hero-sc" role="group" aria-label="The Bounce series"><div class="sc-scene" id="scScene"><div class="sc-arch a1"></div><div class="sc-arch a2"></div><div class="sc-light"></div>'
+    return (f'<div class="hero-sc" role="group" aria-label="Babyglee sneakers"><div class="sc-scene" id="scScene"><div class="sc-arch a1"></div><div class="sc-arch a2"></div><div class="sc-light"></div>'
             f'<button type="button" class="sc-nav prev" aria-label="Previous colour">{ic("chev")}</button><button type="button" class="sc-nav next" aria-label="Next colour">{ic("chev")}</button>'
             f'<ul class="sc-ring" id="scRing">{items}</ul></div>'
             f'<div class="sc-meta"><span class="sc-info"><span class="sc-sw" id="scSw"></span><b id="scName"></b></span><span class="sc-dots">{dots}</span></div></div>')
 
 def page_index():
-    h = head("Babyglee® — International Kids' Sneakers, Available in Bangladesh", "International kids' sneaker brand designed for European markets and available in Bangladesh. Five colours, EU sizes 21–36, Cash on Delivery and 72-hour easy exchange.", "landing", extra=faq_ld())
+    h = head("Babyglee® — International Kids' Sneakers, Available in Bangladesh", "International kids' sneaker brand designed for European markets and available in Bangladesh. The exclusive Macaw Series and the Bounce series in five colours, EU sizes 21–36, Cash on Delivery and 72-hour easy exchange.", "landing", extra=faq_ld())
     h += header("landing")
     steps = [("1", "Choose", "Pick your favorite style and size."), ("2", "Checkout", "Enter your address with Cash on Delivery."), ("3", "Get Delivered", f"Receive your package right at your doorstep in {DELIVERY}.")]
     h += f"""<section class="hero" id="top">
   <div class="blob b1"></div><div class="blob b2"></div>
   <div class="wrap hero-in">
     <div class="hero-copy">
+      <a class="hero-new" href="#p-macaw-series"><b>New</b> Exclusive Macaw Series</a>
       <h1>Designed for active,<br><span class="grad">healthy feet development.</span></h1>
       <p class="lead">Many kids wear generic sneakers that harm their developing feet. Babyglee® offers premium sneakers at an accessible price so your child can play comfortably and grow healthy.</p>
       <div class="cta"><a class="btn lg" href="#shop">Choose your pair</a><button class="btn lg ghost" type="button" data-open-size>Find my kid's size</button></div>
@@ -467,8 +477,8 @@ def page_thanks():
     write("thank-you.html", h)
 
 def write_data_files():
-    data = {p["slug"]: {"title": f"Sneaker – {p['name']}", "name": p["name"], "img": f"img/{p['img']}.webp", "images": [f"img/{p['img']}.webp"], "url": "#shop", "sku": "BSTD-01-" + p["key"].upper(),
-            "color": p["name"], "colorHex": p["color"], "price": p.get("price", PRICE), "listPrice": p.get("list", LIST), "priceUsd": PRICE_INTL, "sizes": list(range(21, 37)), "out": [], "low": {}} for p in PRODUCTS}
+    data = {p["slug"]: {"title": f"Sneaker – {p['name']}", "name": p["name"], "img": f"img/{p['img']}.webp", "images": [f"img/{g}.webp" for g in p.get("gallery", [p["img"]])], "url": "#shop", "sku": p.get("sku", "BSTD-01-" + p["key"].upper()), "tag": p.get("tag", ""),
+            "color": p["name"], "colorHex": p["color"], "price": p.get("price", PRICE), "listPrice": p.get("list", LIST), "priceUsd": p.get("usd", PRICE_INTL), "sizes": p.get("sizes", list(range(21, 37))), "out": [], "low": {}} for p in PRODUCTS}
     (OUT / "assets" / "products.js").write_text("/* generated by tools/build.py (static fallback; with the backend this file is served from the database) */\nwindow.BG_PRODUCTS = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
     (OUT / "assets" / "reviews.js").write_text("/* static fallback; with the backend this file is served from the database (Admin > Reviews) */\nwindow.BG_REVIEWS = [];\n", encoding="utf-8")
 
