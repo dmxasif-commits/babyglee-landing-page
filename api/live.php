@@ -19,7 +19,7 @@ $products = products(true);
 if (($_GET['f'] ?? '') === 'products') {
     $out = [];
     foreach ($products as $slug => $p) {
-        $out[$slug] = ['title' => $p['name'], 'name' => $p['color'] !== '' ? $p['color'] : $p['name'], 'img' => $p['img'], 'images' => array_values(array_unique(array_merge([$p['img']], $p['image_list']))), 'sku' => $p['sku'], 'color' => $p['color'], 'colorHex' => $p['color_hex'],
+        $out[$slug] = ['title' => $p['name'], 'name' => $p['color'] !== '' ? $p['color'] : $p['name'], 'img' => $p['img'], 'images' => array_values(array_unique(array_merge([$p['img']], $p['image_list']))), 'sku' => $p['sku'], 'tag' => (string) ($p['tag'] ?? ''), 'color' => $p['color'], 'colorHex' => $p['color_hex'],
             'url' => $p['page'] !== '' ? $p['page'] : 'product.html?p=' . rawurlencode($slug), 'price' => (int) $p['price'], 'listPrice' => (int) $p['list_price'], 'priceUsd' => (int) $p['price_usd'], 'sizes' => $p['size_list'],
             'out' => $p['track'] ? array_keys(array_filter($p['variants'], fn($q) => $q <= 0)) : [],
             'low' => $p['track'] ? (object) array_filter($p['variants'], fn($q) => $q > 0 && $q <= 3) : new stdClass()];

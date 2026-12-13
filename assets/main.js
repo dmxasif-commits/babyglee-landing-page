@@ -348,8 +348,8 @@ const RULER = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentCo
 const cardHTML = (s, p) => {
   const pr = priceOf(s), l = listOf(s), usd = usdOf(s), ims = imgsOf(s), all = sizesOf(s) || [], out = outOf(s), sold = soldOut(s), low = p.low || {};
   const chips = all.map(n => { const o = out.includes(n), lw = low[n] ? ` title="Only ${low[n]} left"` : (o ? ' title="Sold out"' : ''); return `<label class="szc${o ? ' out' : ''}${low[n] ? ' low' : ''}"${lw}><input type="radio" name="sz-${esc(s)}" value="${n}"${o ? ' disabled' : ''}><span>${n}</span></label>`; }).join('');
-  return `<article class="pc${sold ? ' is-sold' : ''}" id="p-${esc(s)}" data-slug="${esc(s)}">
-  <div class="pc-img"><span class="sw" style="background:${esc(p.colorHex || '#24babc')}"></span><span class="pc-in"></span><img class="pc-main" src="${esc(ims[0])}" alt="${esc(p.title)}" loading="lazy">
+  return `<article class="pc${sold ? ' is-sold' : ''}${p.tag ? ' is-excl' : ''}" id="p-${esc(s)}" data-slug="${esc(s)}">
+  <div class="pc-img${p.tag ? ' has-tag' : ''}"><span class="sw" style="background:${esc(p.colorHex || '#24babc')}"></span>${p.tag ? `<span class="pc-tag">${esc(p.tag)}</span>` : ''}<span class="pc-in"></span><img class="pc-main" src="${esc(ims[0])}" alt="${esc(p.title)}" loading="lazy">
     ${ims.length > 1 ? `<div class="thumbs">${ims.map((u, i) => `<button type="button" class="th${i ? '' : ' on'}" data-img="${esc(u)}" aria-label="Photo ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>
   <div class="pc-body"><h3>${esc(p.title.replace(/^Babyglee\s+/, ''))}</h3>
     <div class="pc-price">${l > pr ? `<s>${fmt(l)}</s> ` : ''}<b>${fmt(pr)}</b>${l > pr ? `<span class="off">Save ${Math.round((l - pr) / l * 100)}%</span>` : ''}</div>
@@ -438,6 +438,8 @@ if (page === 'landing') {
   if (slugsAll.length) { const pt = $('.hero .price-tag'); if (pt) { const ps = slugsAll.map(priceOf), lo = Math.min(...ps), hi = Math.max(...ps); $('b', pt).textContent = hi > lo ? fmt(lo) + ' – ' + fmt(hi) : fmt(lo); } const un = $('.hero .usd-note b'); if (un) un.textContent = '€' + Math.max(...slugsAll.map(usdOf)); }
   const grid = $('#grid'), slugs = slugsAll, listId = 'landing', listName = 'Landing - Bounce series';
   grid.innerHTML = slugs.length ? slugs.map(s => cardHTML(s, PR[s])).join('') : '<p class="empty-note">No products are available right now. Please check back soon.</p>';
+  /* portrait photos (boxed-set shots) get a full-bleed card image instead of the cut-out style */
+  $$('.pc-main', grid).forEach(im => { const f = () => { if (im.naturalHeight > im.naturalWidth * 1.1) im.closest('.pc-img').classList.add('photo'); }; if (im.complete && im.naturalWidth) f(); else im.addEventListener('load', f, { once: true }); });
   $$('.pc', grid).forEach(c => { const b = $('[data-open-size]', c); b.sizeTarget = eu => { const r = $(`input[value="${eu}"]`, c); if (r && !r.disabled) { r.checked = true; $('.err', c).textContent = ''; } }; });
   const touched = new Set();
   const touch = c => { const s = c.dataset.slug; if (touched.has(s)) return; touched.add(s); T.ecom('select_item', { item_list_id: listId, item_list_name: listName, items: [T.item(s, { index: slugs.indexOf(s), listId, listName })] }); };

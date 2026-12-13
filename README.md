@@ -29,6 +29,14 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-13: New exclusive product, Macaw Series (first in the shop, hero focus)
+- Backup of the live site before the change: `backups/site-2026-12-13-before-macaw.zip`.
+- New product **Macaw Series** (illustrated Macaw box), EU sizes 26–30 only, ৳2,190 with old price ৳4,500 (as on the main store listing), SKU `BMAC-01-MACAW`, label "New · Exclusive", 7 photos (`img/macaw-1.webp` … `macaw-7.webp`). No € price is shown for it. Stock is not counted.
+- It is the **first product** in the shop and the **first slide** of the hero showcase (a photo slide), and the hero has a small "New · Exclusive Macaw Series" pill linking to its card. The hero price box now reads "৳1,290 – ৳2,190".
+- Card: full-bleed portrait photo with a photo strip, the label on the photo, and a yellow border. Portrait photos are detected automatically, so photos added in Admin look the same way.
+- Existing shop: migration v13 adds the product once (and a `tag` column). After that it is edited in Admin → Products like any other product. New admin field "Label on the photo (optional)" (empty = no label). The shop's SKU can be changed to match the Meta catalog Content ID.
+- Files: `tools/build.py` (product, photo slide, hero pill, FAQ and meta text), `assets/main.js` (card label, portrait photo card), `assets/style.css`, `api/lib.php` (migration 13), `api/live.php` (label in live data), `admin/index.php` (label field), new `img/macaw-*.webp`, generated `index.html`, `assets/products.js`.
+
 ### 2026-12-08: Hero price box shows the price range
 - Backup of the live site before the change: `backups/site-2026-12-08-before-hero-price-range.zip`.
 - The price box in the hero no longer shows one price with a struck-through old price (it read as if every colour cost ৳1,290). It now shows the range of the colour prices, e.g. "৳1,290 – ৳1,790" (Cash on Delivery); if all colours cost the same it shows that single price. It follows the prices set in Admin → Products automatically.

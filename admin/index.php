@@ -216,6 +216,7 @@ if ($isPost) {
         $name = mb_substr(trim((string) $_POST['name']), 0, 150); $color = mb_substr(trim((string) $_POST['color']), 0, 80);
         $sku = mb_substr(preg_replace('/[^A-Za-z0-9._-]/', '', (string) $_POST['sku']) ?? '', 0, 60);
         $price = max(0, (int) $_POST['price']); $list = max($price, (int) $_POST['list_price']); $usd = max(0, (int) $_POST['price_usd']); $cost = max(0, (int) ($_POST['cost'] ?? 0));
+        $tag = mb_substr(trim((string) ($_POST['tag'] ?? '')), 0, 40);
         $hex = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $_POST['color_hex']) ? (string) $_POST['color_hex'] : '#24babc';
         $variants = []; $vs = (array) ($_POST['var_size'] ?? []); $vq = (array) ($_POST['var_stock'] ?? []);
         foreach ($vs as $i => $sz) { $sz = (int) $sz; if ($sz >= 10 && $sz <= 60) $variants[$sz] = max(0, (int) ($vq[$i] ?? 0)); }
@@ -227,15 +228,15 @@ if ($isPost) {
         if (!$id && !$img && !$err) $err = 'Please choose a product image.';
         if ($err) { flash('Not saved: ' . $err); go('p=product' . ($id ? '&id=' . $id : '')); }
         if ($id) {
-            $pdo->prepare('UPDATE products SET name=?, color=?, sku=?, price=?, list_price=?, price_usd=?, color_hex=?, sizes=?, active=?, sort=?' . ($img ? ', img=?' : '') . ' WHERE id=?')
-                ->execute(array_merge([$name, $color, $sku, $price, $list, $usd, $hex, $sizes, $active, $sort], $img ? [$img] : [], [$id]));
+            $pdo->prepare('UPDATE products SET name=?, color=?, sku=?, price=?, list_price=?, price_usd=?, color_hex=?, sizes=?, active=?, sort=?, tag=?' . ($img ? ', img=?' : '') . ' WHERE id=?')
+                ->execute(array_merge([$name, $color, $sku, $price, $list, $usd, $hex, $sizes, $active, $sort, $tag], $img ? [$img] : [], [$id]));
             flash('Product saved.');
         } else {
             $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($name . '-' . $color)) ?? '', '-') ?: 'product';
             $base = $slug; $n = 2; $chk = $pdo->prepare('SELECT 1 FROM products WHERE slug = ?');
             while ($chk->execute([$slug]) && $chk->fetchColumn()) $slug = $base . '-' . $n++;
-            $pdo->prepare('INSERT INTO products (slug, sku, name, color, color_hex, img, price, list_price, price_usd, sizes, page, active, sort, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-                ->execute([$slug, $sku, $name, $color, $hex, $img, $price, $list, $usd, $sizes, '', $active, $sort, now()]);
+            $pdo->prepare('INSERT INTO products (slug, sku, name, color, color_hex, img, price, list_price, price_usd, sizes, page, active, sort, tag, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+                ->execute([$slug, $sku, $name, $color, $hex, $img, $price, $list, $usd, $sizes, '', $active, $sort, $tag, now()]);
             flash('Product added. It is now in the shop.');
         }
         $pid = $id ?: (int) $pdo->lastInsertId();
@@ -732,6 +733,7 @@ if ($page === 'product') {
     echo '<p><a href="index.php?p=products">← Products</a></p><h1>' . ($p ? 'Edit product' : 'Add product') . '</h1><form method="post" enctype="multipart/form-data" class="card form">' . $csrf . '<input type="hidden" name="act" value="product"><input type="hidden" name="id" value="' . $id . '">
       <label>Product name<input name="name" required maxlength="150" value="' . h($v['name']) . '"></label>
       <div class="f2"><label>Colour name<input name="color" maxlength="80" value="' . h($v['color']) . '" placeholder="e.g. Grey"></label><label>Colour dot<input type="color" name="color_hex" value="' . h($v['color_hex']) . '"></label></div>
+      <label>Label on the photo (optional, e.g. New · Exclusive)<input name="tag" maxlength="40" value="' . h($v['tag'] ?? '') . '" placeholder="empty = no label"></label>
       <label>SKU (item ID sent to GA4 / Meta)<input name="sku" required maxlength="60" value="' . h($v['sku']) . '"></label>
       <div class="f3"><label>Price (৳)<input type="number" name="price" min="1" required inputmode="numeric" value="' . (int) $v['price'] . '"></label><label>Old price (৳)<input type="number" name="list_price" min="0" inputmode="numeric" placeholder="empty = no discount" value="' . ((int) $v['list_price'] > (int) $v['price'] ? (int) $v['list_price'] : '') . '"></label><label>International price (€)<input type="number" name="price_usd" min="0" inputmode="numeric" value="' . (int) $v['price_usd'] . '"></label></div>
       <label>Purchase price / your cost per pair (৳) — private, never shown on the website<input type="number" name="cost" min="0" inputmode="numeric" value="' . (int) ($v['cost'] ?? 0) . '"></label>' . ((int) ($v['cost'] ?? 0) > 0 ? '<p class="mut">Margin: <b>' . taka((int) $v['price'] - (int) $v['cost']) . '</b> per pair (' . round(((int) $v['price'] - (int) $v['cost']) / max(1, (int) $v['price']) * 100) . '%), before delivery and ad cost.</p>' : '') . '

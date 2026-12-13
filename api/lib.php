@@ -45,7 +45,7 @@ function migrate(PDO $pdo, bool $sqlite): void {
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     $ver = 0;
     try { $ver = (int) $pdo->query("SELECT v FROM settings WHERE k = 'schema_version'")->fetchColumn(); } catch (Throwable $e) { /* first run */ }
-    if ($ver >= 12) return;
+    if ($ver >= 13) return;
     if ($ver < 1) {
     $ai = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
@@ -156,6 +156,22 @@ function migrate(PDO $pdo, bool $sqlite): void {
         if ($mc && (int) $mc['sort'] <= (int) $mm['lo']) $pdo->prepare('UPDATE products SET sort = ? WHERE id = ?')->execute([(int) $mm['hi'] + 1, $mc['id']]);
     } catch (Throwable $e) { error_log('Babyglee migration 12: ' . $e->getMessage()); }
     set_setting('schema_version', '12');
+    /* version 13: product label (e.g. "New · Exclusive") and the exclusive Macaw Series, added first in the shop (EU 26-30, stock not counted).
+       Only added once; after that it is edited in Admin > Products like any other product. */
+    try { $pdo->exec("ALTER TABLE products ADD COLUMN tag VARCHAR(40) NOT NULL DEFAULT ''"); } catch (Throwable $e) { /* column already exists */ }
+    try {
+        $have = $pdo->prepare('SELECT COUNT(*) FROM products WHERE slug = ?'); $have->execute(['macaw-series']);
+        if (!(int) $have->fetchColumn()) {
+            $lo = (int) $pdo->query('SELECT COALESCE(MIN(sort), 0) FROM products')->fetchColumn();
+            $pdo->prepare('INSERT INTO products (slug, sku, name, color, color_hex, img, images, price, list_price, price_usd, sizes, page, active, sort, tag, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?)')
+                ->execute(['macaw-series', 'BMAC-01-MACAW', 'Sneaker – Macaw Series', 'Macaw Series', '#2f5fae', 'img/macaw-1.webp', json_encode(['img/macaw-2.webp', 'img/macaw-3.webp', 'img/macaw-4.webp', 'img/macaw-5.webp', 'img/macaw-6.webp', 'img/macaw-7.webp']),
+                    2190, 4500, 0, '26,27,28,29,30', '#shop', $lo - 1, 'New · Exclusive', now()]);
+            $pid = (int) $pdo->query("SELECT id FROM products WHERE slug = 'macaw-series'")->fetchColumn();
+            $vi = $pdo->prepare('INSERT INTO variants (product_id, size, stock) VALUES (?, ?, 0)');
+            foreach ([26, 27, 28, 29, 30] as $sz) $vi->execute([$pid, $sz]);
+        }
+    } catch (Throwable $e) { error_log('Babyglee migration 13: ' . $e->getMessage()); }
+    set_setting('schema_version', '13');
 }
 
 function now(): string { return date('Y-m-d H:i:s'); }
