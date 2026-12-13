@@ -29,6 +29,13 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-14: One product card fits one phone screen, swipeable photos, "Select size" sheet
+- Backup of the live site before the change: `backups/site-2026-12-14-before-card-ux.zip`.
+- **One card per screen:** photo, name and price, size, trust line and quantity + Add to cart now fit in one phone screen (checked at 360x640, 390x664 and 390x780; every card is shorter than the space under the sticky header). The photo area is shorter, the price sits beside the name, and the trust lines are compact. Cards also stop right under the header when tapped from the hero.
+- **Photo slider:** products with several photos (Macaw Series) show a swipeable slider with left/right arrows and dots. The thumbnail strip is gone.
+- **Size:** the rows of size chips are replaced by one "Select size" button (shows the range, e.g. EU 21-36). It opens a bottom sheet with the sizes, including "Not sure? Find the right size". After choosing, the button shows "Size: EU n" with "Change". Add to cart without a size opens the same sheet. Out-of-stock and low-stock sizes are still marked. `select_size`, `select_item` and `add_to_cart` events are unchanged.
+- Files: `assets/main.js`, `assets/style.css`, `tools/build.py` and the regenerated pages.
+
 ### 2026-12-13: Hero price per slide, trust signals on the cards, plain user_data
 - Backup of the live site before the change: `backups/site-2026-12-13-before-fixlist.zip`.
 - **Hero price:** the range is gone. The price box shows the price of the product on the front slide and changes with the slide (Macaw ৳2,190 … from Admin → Products). The "International price" line follows the slide too and is hidden for Macaw (no € price).

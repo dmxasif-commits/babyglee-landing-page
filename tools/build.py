@@ -296,6 +296,14 @@ def footer(landing=False):
     <div class="cs-foot" id="csFoot"><div class="cs-tot"><span id="csCount">0 pairs</span><b id="csTotal">৳0</b></div><a class="btn block" id="csGo" href="checkout.html">Checkout</a><small>Delivery charge is added at checkout. Pay on delivery.</small></div>
   </section>
 </div>
+<div class="sheet-wrap" id="pickSheet" hidden>
+  <div class="sheet-scrim" data-close></div>
+  <section class="sheet pick-sheet" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+    <header><div><h3 id="pkTitle">Select size (EU)</h3><small id="pkName"></small></div><button class="icon-btn" type="button" data-close aria-label="Close">{ic("close")}</button></header>
+    <div class="sheet-body"><div class="pk-grid" id="pkGrid"></div>
+      <button type="button" class="btn block ghost find-size" data-open-size>{ic("ruler")} Not sure? Find the right size<small>Enter your child's foot length in cm</small></button></div>
+  </section>
+</div>
 <div class="sheet-wrap" id="addedPop" hidden>
   <div class="sheet-scrim" data-close></div>
   <section class="sheet added-pop" role="dialog" aria-modal="true" aria-labelledby="apTitle">
