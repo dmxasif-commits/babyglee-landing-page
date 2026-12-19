@@ -21,13 +21,18 @@ Plus `shipping-returns.html`, `privacy.html`, `terms.html`.
 
 - **Customer reviews:** Admin → Reviews (text or a screenshot of a real review). The section stays hidden until you add one. No reviews or statistics are made up.
 - **More product photos:** Admin → Products → a product → *More photos*.
-- Placeholders to confirm: price ৳1,290 (list ৳1,800), €35, delivery ৳80 inside / ৳130 outside Dhaka, WhatsApp number (Admin → Settings).
+- Placeholders to confirm: price ৳1,290 (list ৳1,800), €35, delivery ৳60 inside / ৳120 outside Dhaka, WhatsApp number (Admin → Settings).
 
 ## Rules
 
 See `CLAUDE.md`: record every change below, back up before changing, mobile first, never commit `api/config.php`.
 
 ## Changelog
+
+### 2026-12-19: Default delivery charges set to ৳60 / ৳120
+- Backup of the live site before the change: `backups/site-2026-12-19-before-delivery-defaults.zip`.
+- The built-in fallback delivery charges (used only if Admin → Settings has no value) changed from ৳80 / ৳130 to ৳60 / ৳120 to match the live charges (Inside Dhaka ৳60, Outside Dhaka ৳120). The live site is unaffected, it reads the values from Admin → Settings.
+- Files: `api/lib.php`, `assets/config.js`, `README.md`.
 
 ### 2026-12-19: user_data pushed to the dataLayer as soon as the checkout form is filled
 - Backup of the live site before the change: `backups/site-2026-12-19-before-user-data.zip`.
