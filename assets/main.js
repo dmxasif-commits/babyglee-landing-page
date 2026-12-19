@@ -336,7 +336,19 @@ async function trackingBlock(cust, order) {
   const cd = await T.customerData(cust);
   return Object.assign({ event_id: 'purchase_' + order.id, user_agent: navigator.userAgent, page_url: location.href, referrer: document.referrer, meta_user_data: cd.meta_user_data, attribution: T.attribution() }, T.ids());
 }
+/* user_data goes into the dataLayer (no event, so no tag fires) as soon as the name and phone are filled, and again if any detail changes. Every event after that (add_shipping_info, add_payment_info, purchase) can read it. */
+let lastUser = '';
+async function pushUser(cust) {
+  try {
+    const cd = await T.customerData(cust), u = cd.user_data;
+    if (!u || !u.ph || !u.fn) return;
+    const sig = JSON.stringify(u); if (sig === lastUser) return; lastUser = sig;
+    T.push({ user_data: u, meta_user_data: cd.meta_user_data, external_id: T.uid() });
+  } catch (e) { /* never block the form */ }
+}
 function watchShipping(form, fields, getItems, area) {
+  const upd = () => pushUser(custOf(form));
+  form.addEventListener('focusout', upd); form.addEventListener('change', upd); upd();
   const go = () => { if (fired.has('ship') || !fields.silentValid()) return; fired.add('ship'); stageEvent('add_shipping_info', custOf(form), getItems(), area()); };
   form.addEventListener('focusout', go); form.addEventListener('change', go);   // whichever field is completed last (name, phone, district or address) triggers the check
 }
