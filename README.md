@@ -29,6 +29,12 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-19: user_data pushed to the dataLayer as soon as the checkout form is filled
+- Backup of the live site before the change: `backups/site-2026-12-19-before-user-data.zip`.
+- On the checkout page, `user_data` (plain `ph` 880 format, `fn`, `ln`, and `em`, `ct`, `country` when given) and the hashed `meta_user_data` are now pushed to the dataLayer (a push with no event name, so no tag fires) as soon as the name and phone are filled, and again when a detail changes. Every later event (`add_shipping_info`, `add_payment_info`, `purchase`) carries the same data as before. `begin_checkout` still fires when the page opens (so the event count is unchanged) and carries `user_data` when the visitor's details are already known.
+- `view_cart` is unchanged: the site always pushes `view_cart`; the `ViewCart` name comes from the browser Meta Pixel tag in GTM and has to be aligned there.
+- Files: `assets/main.js`.
+
 ### 2026-12-14: New Macaw photos (4:3) and fixed slider ratio
 - Backup of the live site before the change: `backups/site-2026-12-14-before-macaw-photos.zip`.
 - The 7 Macaw photos were replaced with the owner's new 4:3 landscape photos (resized to 1200x900 WebP, 47-87 KB each). Same file names `img/macaw-1..7.webp`, so no Admin change is needed. Order: box + both shoes first, then the top view, shoe on box, front pair, back view, flat lay, box beside the shoes.
