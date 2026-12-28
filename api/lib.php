@@ -45,7 +45,8 @@ function migrate(PDO $pdo, bool $sqlite): void {
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     $ver = 0;
     try { $ver = (int) $pdo->query("SELECT v FROM settings WHERE k = 'schema_version'")->fetchColumn(); } catch (Throwable $e) { /* first run */ }
-    if ($ver >= 15) return;
+    if ($ver >= 16) return;
+    if ($ver === 15) { migrate_16($pdo); return; }
     if ($ver === 14) { migrate_15($pdo); return; }
     if ($ver === 13) { migrate_14($pdo); return; }   // only the new steps: the older ones would put back names and prices changed in the admin
     if ($ver < 1) {
@@ -200,6 +201,22 @@ function migrate_14(PDO $pdo): void {
 function migrate_15(PDO $pdo): void {
     try { $pdo->exec("UPDATE products SET list_price = price WHERE sku = 'BMAC-01-MACAW' AND list_price = 4500"); } catch (Throwable $e) { error_log('Babyglee migration 15: ' . $e->getMessage()); }
     set_setting('schema_version', '15');
+    migrate_16($pdo);
+}
+
+/* version 16: the on-foot photo becomes the second photo of the six styles. Runs once; the main photo and the other photos stay as they are in the admin. */
+function migrate_16(PDO $pdo): void {
+    foreach (['macaw-series' => 'macaw', 'bounce-blue-beige' => 'blue-beige', 'bounce-grey' => 'grey', 'bounce-navy-brown' => 'navy', 'bounce-black' => 'black', 'bounce-sky-blue' => 'multi-color'] as $slug => $n) {
+        try {
+            $new = 'img/' . $n . '-on-foot.webp';
+            $q = $pdo->prepare('SELECT images FROM products WHERE slug = ?'); $q->execute([$slug]);
+            if (($cur = $q->fetchColumn()) === false) continue;
+            $cur = array_values(array_filter((array) (json_decode((string) $cur, true) ?: []), 'is_string'));
+            if (in_array($new, $cur, true) || count($cur) >= 7) continue;   // 7 = the most extra photos a product can have
+            $pdo->prepare('UPDATE products SET images = ? WHERE slug = ?')->execute([json_encode(array_merge([$new], $cur)), $slug]);
+        } catch (Throwable $e) { error_log('Babyglee migration 16: ' . $e->getMessage()); }
+    }
+    set_setting('schema_version', '16');
 }
 
 function now(): string { return date('Y-m-d H:i:s'); }

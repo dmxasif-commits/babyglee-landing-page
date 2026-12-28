@@ -115,3 +115,5 @@ body{background:#fff;color:var(--ink)}
 .ftr-bottom{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .ftr-short{display:flex;flex-wrap:wrap;gap:0 18px}.ftr-short a{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:underline;font-size:.9rem}[data-page=checkout] .ftr{padding-top:10px;margin-top:0}[data-page=checkout] .ftr-bottom{margin-top:6px}
 @media(max-width:340px){.cl2{column-gap:7px}.cl2 img{width:46px;height:35px}.cl2{grid-template-columns:46px minmax(0,1fr) auto auto}#coForm .opt span{padding:8px}}
+/* white dots stay visible on a light photo */
+.g:not(.light) .g-dots i{box-shadow:0 0 0 1.5px rgba(16,46,52,.45)}
