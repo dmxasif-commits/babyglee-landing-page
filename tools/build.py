@@ -17,7 +17,7 @@ PARTNERS = [("ToguMogu", "togumogu"), ("Shishu Poribohon", "shishu-poribohon"), 
 PRODUCTS = [
     # Exclusive Macaw Series: first in the list, photo-based (boxed set), its own price and sizes (EU 26-30). Prices follow the main store listing.
     dict(key="macaw", slug="macaw-series", img="macaw-1", hero_img="macaw-hero", photo=True, gallery=["macaw-1", "macaw-2", "macaw-3", "macaw-4", "macaw-5", "macaw-6", "macaw-7"], name="Macaw Series", short="Macaw Series", color="#2f5fae",
-         price=2190, list=4500, usd=0, sizes=list(range(26, 31)), sku="BMAC-01-MACAW", tag="New · Exclusive"),
+         price=2190, list=2190, usd=0, sizes=list(range(26, 31)), sku="BMAC-01-MACAW", tag="New · Exclusive"),
     dict(key="blue-beige", slug="bounce-blue-beige", img="blue-beige-01-angled-pair", hero_img="blue-beige", gallery=["blue-beige-01-angled-pair", "blue-beige-02-front-pair", "blue-beige-03-front-and-side", "blue-beige-04-top-and-side"], name="Blue & Beige", short="Blue & Beige", color="#3d7fa5"),
     dict(key="grey", slug="bounce-grey", img="grey-01-outsole-and-front", hero_img="grey", gallery=["grey-01-outsole-and-front", "grey-02-front-pair", "grey-03-top-and-side", "grey-04-side-pair"], name="Charcoal Grey", short="Charcoal Grey", color="#8a9096"),
     dict(key="navy-brown", slug="bounce-navy-brown", img="navy-01-angled-pair", hero_img="navy-brown", gallery=["navy-01-angled-pair", "navy-02-outsole-and-front", "navy-03-front-pair", "navy-04-rear-quarter-pair", "navy-05-side-pair"], name="Dark Navy", short="Dark Navy", color="#26335a"),
@@ -136,30 +136,44 @@ def write(name, html):
     (OUT / name).write_text(html, encoding="utf-8")
 
 # ---------- reusable blocks ----------
-WHY = [   # (icon-free) label, text, hotspot position on the photo (None = no hotspot)
- ("Breathable Microfiber", "Keeps little feet comfortable and healthy all day long.", (20, 58)),
- ("Soft &amp; Comfortable Cushioning", "Protects growing joints during every jump and run.", (74, 24)),
- ("Easy Front-Lock Strap", "Simple for kids to fasten securely on their own.", (58, 30)),
- ("Anti-Slip Rubber Sole", "Maximum traction to prevent slips on school floors and playgrounds.", (50, 82)),
- ("Zero Toxic Chemicals", "100% safe materials tested for sensitive skin.", None),
- ("European Design", "Crafted with ergonomic standards to protect and support natural foot growth.", None),
-]
+STORY = """<section class="pv-sec story" id="why"><h2>“Look, I did it myself!”</h2><p>It starts with a little hand fastening a strap. Then comes the proud smile, the dash to the door and a quick look back to see if you noticed. Those small moments of independence are the ones we design for.</p></section>
+"""
 
-def why_section():
-    spots = "".join(f'<button class="hs" style="left:{x}%;top:{y}%" data-i="{n}" aria-label="{t.replace("&amp;", "and")}">{n + 1}</button>' for n, (t, d, pos) in enumerate(WHY) if pos for x, y in [pos])
-    items = "".join(f'<li data-i="{n}"><span class="n">{n + 1}</span><div><b>{t}</b><p>{d}</p></div></li>' for n, (t, d, pos) in enumerate(WHY))
-    return f'''<section class="sec alt" id="why"><div class="wrap">
-  <div class="sec-head why-head"><span class="eyebrow">Why Babyglee®</span><h2>They’ll grow out of it anyway, why buy branded?</h2>
-    <p class="why-sub"><b>This small thought quietly harms your baby's growing feet.</b></p>
-    <p>Cheap, unbranded shoes use harmful glues, no engineering, and unsafe materials that can hurt their soft bones and destroy natural foot growth. At Babyglee®, we bring safe, Italian-designed support to protect your child's natural foot growth:</p></div>
-  <div class="anat">
-    <div class="anat-img"><img src="img/blue-beige.webp" alt="Babyglee Bounce sneaker in blue and beige" loading="lazy">{spots}</div>
-    <ol class="anat-list">{items}</ol>
-  </div>
-</div></section>'''
+# Copy of each product page. A product added later in Admin has none.
+COPY = {
+ "macaw-series": ["For the child who spots every colour on the way to the park.", "A bright blue pair with sunny yellow toes, ready for one more lap before it’s time to go home."],
+ "bounce-blue-beige": ["For slow mornings and the little feet already waiting by the door."],
+ "bounce-grey": ["For the walk to school and the long way home with you."],
+ "bounce-navy-brown": ["A favourite pair for Friday visits to Nanu’s house."],
+ "bounce-black": ["For busy mornings when they insist on getting ready all by themselves."],
+ "bounce-sky-blue": ["For the little one who wants to wear every favourite colour at once."],
+}
+FEATURES = {
+ "breathable": ("Breathable upper", "Lets air move around little feet."),
+ "cushioning": ("Soft cushioning", "A softer feel underfoot."),
+ "strap": ("Adjustable strap", "Helps keep the fit snug and secure."),
+ "sole": ("Textured sole", "Adds grip for everyday steps."),
+}
+# Only features that are confirmed for the style. Bounce: from the owner's earlier product text. Macaw: only what its photos show, until the owner confirms the other two.
+HAS = {p["slug"]: ["strap", "sole"] if p["key"] == "macaw" else list(FEATURES) for p in PRODUCTS}
+
+def product_story(slug):
+    copy = "".join(f"<p>{t}</p>" for t in COPY.get(slug, []))
+    feats = "".join(f"<li><b>{FEATURES[k][0]}</b><span>{FEATURES[k][1]}</span></li>" for k in HAS.get(slug, []))
+    return (f'<div class="p-copy">{copy}</div>' if copy else "") + (f'<ul class="p-feat">{feats}</ul>' if feats else "")
+
+def wa_line(where, text):
+    """Inline WhatsApp link (assets/main.js adds the prefilled message and reports the click with this place)."""
+    return f'<a class="wa-line" data-wa="{where}" href="https://wa.me/{WA}" target="_blank" rel="noopener">{ic("whatsapp")}<span>{text}</span></a>'
+
+PARENT_Q = f"""<section class="pv-sec" id="parents"><div class="pv-head"><h2>Questions from parents</h2></div><dl class="pq">
+  <div><dt>Can I pay when it arrives in Chattogram?</dt><dd>Yes. Pay on delivery. Delivery outside Dhaka is <span class="js-outside">৳120</span>.</dd></div>
+  <div><dt>My child’s foot measures 13 cm. Which pair should I try?</dt><dd>Our guide suggests EU 22 for a regular fit. Explore <a href="#shop">Bounce styles</a> in EU 22. Macaw starts at EU 26.</dd></div>
+  <div><dt>What if the size isn’t right?</dt><dd>Contact us within 72 hours of delivery. Keep the shoes unworn, with the tags and packaging. Delivery and return charges may apply.</dd></div></dl></section>
+"""
 
 FAQ = [
- ("What is Babyglee?", "Babyglee is your destination for high-quality, comfortable and stylish shoes for children aged 1 to 10 years. We focus on durable, safe and supportive footwear for all occasions."),
+ ("What is Babyglee?", "Babyglee is your destination for high-quality, comfortable and stylish shoes for children aged 1 to 10 years. We focus on durable footwear for everyday wear and special occasions."),
  ("How do I find the right shoe size?", "Use our size guide: measure your child's foot, type the length in cm and we suggest the size. The insole should be your child's foot length + 1 cm (shown in cm and inches in the size table). For wide feet or thick socks, go one size up. We also confirm the size with you by call or message before shipping."),
  ("Which sizes do you have?", "The Bounce series comes in EU sizes 21 to 36, suitable for roughly ages 1 to 10. The exclusive Macaw Series comes in EU sizes 26 to 30."),
  ("How do I place an order?", "Choose a size for each colour you like, add them to your bag, then check out once with your delivery details. We call you to confirm your sizes and delivery before shipping."),
@@ -184,15 +198,14 @@ DISTRICTS = ['Bagerhat', 'Bandarban', 'Barguna', 'Barishal', 'Bhola', 'Bogura', 
 def contact_fields():
     """Customer fields shared by the store checkout and the landing pages (same names, same validation)."""
     opts = "".join(f'<option value="{d.replace("-", " ")}">{d.replace("-", " ")}</option>' for d in DISTRICTS)
-    return f"""<div class="fld"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required><small class="err"></small></div>
-      <div class="fld"><label for="f-phone">Mobile number</label><div class="phone"><span class="pfx"><span class="flag-bd" role="img" aria-label="Bangladesh flag"></span>+88</span><input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="01XXXXXXXXX" aria-describedby="phoneHint" required></div><small class="fine" id="phoneHint">11 digits, starting with 01</small><small class="err"></small></div>
-      <div class="fld"><label for="f-email">Email <span class="opt-t">(optional)</span></label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"><small class="err"></small></div>
-      <div class="fld"><label for="f-country">Country</label><div class="country"><span class="flag-bd" role="img" aria-label="Bangladesh flag"></span><input id="f-country" name="country" value="Bangladesh" readonly aria-readonly="true"></div><small class="fine">We currently deliver to Bangladesh.</small></div>
+    return f"""<div class="fld"><label for="f-name">Full name</label><input id="f-name" name="name" autocomplete="name" required><small class="err"></small></div>
+      <div class="fld"><label for="f-phone">Mobile number</label><div class="phone"><span class="pfx"><span class="flag-bd" role="img" aria-label="Bangladesh flag"></span>+88</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required></div><small class="err"></small></div>
       <div class="fld"><label for="f-district">District</label><select id="f-district" name="district" autocomplete="address-level1" required><option value="">Select your district</option>{opts}</select><small class="err"></small></div>
-      <div class="fld"><label for="f-addr">Full address</label><textarea id="f-addr" name="address" rows="3" autocomplete="street-address" placeholder="House, road, area, thana" required></textarea><small class="err"></small></div>
-      <fieldset class="fld"><legend>Delivery area</legend>
+      <div class="fld"><label for="f-addr">Full address</label><textarea id="f-addr" name="address" rows="2" autocomplete="street-address" placeholder="House, road, area or village, thana" required></textarea><small class="err"></small></div>
+      <fieldset class="fld"><legend>Delivery charge</legend>
         <div class="opts"><label class="opt"><input type="radio" name="area" value="dhaka" checked><span><b>Inside Dhaka</b><em id="chD"></em></span></label>
-        <label class="opt"><input type="radio" name="area" value="outside"><span><b>Outside Dhaka</b><em id="chO"></em></span></label></div></fieldset>"""
+        <label class="opt"><input type="radio" name="area" value="outside"><span><b>Outside Dhaka</b><em id="chO"></em></span></label></div>
+        <small class="fine">We check your address and confirm any change to the total with you before dispatch.</small></fieldset>"""
 
 def simple_page(fname, title, desc, key, eyebrow, h1, body):
     h = head(f"{title} — Babyglee", desc, key) + header()
@@ -265,8 +278,8 @@ SHOT_SHEET = f"""<div class="sheet-wrap" id="shotBox" hidden><div class="sheet-s
     <div class="sheet-body"><img id="shotImg" src="img/logo.webp" alt="Customer review screenshot"></div></section></div>
 """
 
-def footer(sheets=""):
-    """Page end: footer, WhatsApp button, the size guide (every page) and the sheets a page adds."""
+def footer(sheets="", short=False):
+    """Page end: footer, the size guide (every page) and the sheets a page adds. short: checkout, only the policy links."""
     size_sheet = f"""<div class="sheet-wrap" id="sizeModal" hidden>
   <div class="sheet-scrim" data-close></div>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="szTitle">
@@ -280,9 +293,8 @@ def footer(sheets=""):
   </section>
 </div>
 """
-    return f"""</main>
-<footer class="ftr">
-  <div class="wrap ftr-grid">
+    legal = '<div class="wrap ftr-bottom"><span>© 2025 Babyglee® — A concern of AMC Knit Composite Ltd.</span><span>Trademark Reg. No. 210926 (Class 25) · Trade licence TRAD/DNCC/090476/2022</span></div>'
+    full = f"""  <div class="wrap ftr-grid">
     <div class="ftr-brand">
       <img src="img/logo.webp" alt="Babyglee" width="117" height="87">
       <p>An international kids' sneaker brand, designed for European markets and available in Bangladesh.</p>
@@ -299,9 +311,12 @@ def footer(sheets=""):
       <span class="ln">{ic("pin")} EU office: Pontedera, Italy</span>
       <span class="ln">{ic("clock")} 11 AM – 9 PM (BST)</span></div>
   </div>
-  <div class="wrap ftr-bottom"><span>© 2025 Babyglee® — A concern of AMC Knit Composite Ltd.</span><span>Trademark Reg. No. 210926 (Class 25) · Trade licence TRAD/DNCC/090476/2022</span></div>
+"""
+    links = '<nav class="wrap ftr-short" aria-label="Policies"><a href="shipping-returns.html">Shipping &amp; returns</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>'
+    return f"""</main>
+<footer class="ftr">
+{links if short else full}  {legal}
 </footer>
-<a class="fab fab-wa" id="waFab" href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{ic("whatsapp")}</a>
 {size_sheet}{sheets}
 <script src="{asset('assets/main.js')}"></script>
 </body>
@@ -329,12 +344,12 @@ def page_index():
     steps = [("Choose", "Pick your favorite style and size."), ("Checkout", "Enter your address with Cash on Delivery."), ("Get Delivered", f"Receive your package right at your doorstep in {DELIVERY}.")]
     h = head("Babyglee® — International Kids' Sneakers, Available in Bangladesh", "International kids' sneaker brand designed for European markets and available in Bangladesh. The exclusive Macaw Series and the Bounce series in five colours, EU sizes 21–36, Cash on Delivery and 72-hour easy exchange.", "landing", extra=faq_ld())
     h += header()
-    h += f"""<a class="pv-hero" href="macaw.html"><img src="img/macaw-1.webp" alt="Babyglee Macaw Series sneaker" width="1200" height="900" fetchpriority="high"><div><span class="kick">Macaw Series · EU 26–30</span><h1>Little feet, big plans.</h1><p>A splash of colour for their next day out.</p><span class="btn">Shop Macaw · <span data-price="macaw-series">{fmt(PRODUCTS[0]["price"])}</span></span></div></a>
+    h += f"""<a class="pv-hero" href="macaw.html"><img src="img/macaw-1.webp" alt="Babyglee Macaw Series sneaker" width="1200" height="900" fetchpriority="high"><div><span class="kick">Macaw Series · EU 26–30</span><h1>One day, they reach for your hand. The next, they race you to the gate.</h1><p>For the little walks you take together and the big steps they take on their own.</p><span class="btn">Shop Macaw · <span data-price="macaw-series">{fmt(PRODUCTS[0]["price"])}</span></span></div></a>
 <ul class="p-trust pv-pad"><li>{ic("cash")}<span><b>Cash on Delivery</b> across Bangladesh</span></li><li>{ic("truck")}<span>Delivered in <b>{DELIVERY}</b></span></li><li>{ic("exchange")}<span><b>72-hour exchange</b></span></li></ul>
 <section class="pv-sec" id="shop"><div class="pv-head"><h2>All styles</h2><button type="button" class="p-guide" data-open-size>Find their size</button></div><div class="grid" data-grid="all"></div>
+  {wa_line("collection_help", "Need help choosing? Chat on WhatsApp")}
   <noscript><p class="empty-note">Please turn on JavaScript to choose your pairs, or order on WhatsApp.</p></noscript></section>
-{REVIEWS}{why_section()}
-{partners_block()}<section class="pv-sec" id="how"><div class="pv-head"><h2>How ordering works</h2></div>
+{REVIEWS}{STORY}{PARENT_Q}{partners_block()}<section class="pv-sec" id="how"><div class="pv-head"><h2>How ordering works</h2></div>
   <ol class="how">{"".join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in steps)}</ol>
   <p class="fine">Pay your way: Cash on Delivery · bKash (merchant {BKASH}). Wrong size? Easy exchange within 72 hours of delivery (delivery and return charges apply).</p></section>
 <section class="pv-sec" id="faq"><div class="pv-head"><h2>Questions and answers</h2></div>{faq_block()}</section>
@@ -355,8 +370,11 @@ def page_product(name, p=None):
     <div class="p-row"><b id="pPrice"></b><s id="pList" hidden></s><span id="pOff" hidden></span></div><p class="p-intl" id="pIntl" hidden></p>
     <button type="button" class="p-pick" id="pick" aria-haspopup="dialog"><span id="pickT">Select size</span><span id="pickS"><span id="pRange"></span></span>{ic("chev")}</button>
     <p class="p-msg" id="pMsg" role="status"></p>
-    <button type="button" class="p-guide" id="guide" data-open-size>Not sure? Find the right size</button>
-    <ul class="p-trust"><li>{ic("cash")}<span><b>Cash on Delivery</b>, pay when it arrives</span></li><li>{ic("truck")}<span>{DELIVERY} delivery: Inside Dhaka <b class="js-dhaka"></b>, Outside Dhaka <b class="js-outside"></b></span></li><li>{ic("exchange")}<span><b>72-hour exchange</b></span></li></ul>
+    <p class="p-fit">Not sure which size to choose? Measure both feet and enter the longer length. We’ll help you check the fit before dispatch.</p>
+    <button type="button" class="p-guide" id="guide" data-open-size>Find the right size</button>
+    {wa_line("sizing_help", "Need help with sizing? Chat on WhatsApp")}
+    {product_story(slug)}
+    <ul class="p-trust"><li>{ic("cash")}<span><b>Cash on Delivery</b>, pay when it arrives</span></li><li>{ic("truck")}<span>{DELIVERY} delivery: Inside Dhaka <b class="js-dhaka"></b>, Outside Dhaka <b class="js-outside"></b></span></li><li>{ic("exchange")}<span><b>72-hour exchange</b>. Delivery and return charges may apply.</span></li></ul>
     <details><summary>How ordering works</summary><p>Choose a size and enter your delivery details. We call you to confirm the size and address before shipping. You pay the courier in taka when the parcel arrives.</p></details>
     <details><summary>Exchange policy</summary><p>Exchange within 72 hours of receiving your shoes, for unworn items in the original packaging. Delivery and return charges apply unless the error is ours. <a href="shipping-returns.html">Full policy</a></p></details>
   </section></div>
@@ -379,36 +397,28 @@ def page_product(name, p=None):
 def page_checkout():
     h = head("Checkout — Babyglee", "Checkout: delivering to Bangladesh, Cash on Delivery.", "checkout", extra='<meta name="robots" content="noindex">')
     h += header()
-    h += f"""<section class="page-hero slim"><div class="wrap"><ol class="progress" aria-label="Progress"><li class="done">{ic("check")} Choose</li><li class="on">2 Checkout</li><li>3 Done</li></ol><h1>Checkout</h1><p>Delivering to Bangladesh · Pay in BDT on delivery</p></div></section>
-<section class="sec"><div class="wrap narrow-lg">
+    h += f"""<section class="co"><h1>Checkout</h1>
   <div class="empty-state" id="coEmpty" hidden><span class="okc">{ic("bag")}</span><h3>Your bag is empty</h3><p>Choose your pairs first, then come back to check out.</p><a class="btn" href="index.html#shop">Choose your pair</a></div>
-  <div class="co-grid" id="coGrid">
-    <form id="coForm" class="co-form" novalidate>
-      <h3 class="sum-t">Delivery details</h3>
+  <div id="coGrid"><div id="coLines" aria-label="Your bag"></div>
+    <form id="coForm" novalidate data-clarity-mask="true">
       {contact_fields()}
-      <fieldset class="fld"><legend>Payment</legend><div class="opt on-static"><span><b>Cash on Delivery</b><em>Pay in BDT when your parcel arrives</em></span></div>
-        <p class="fine pay-more">Prefer to pay online? bKash: merchant account <b>{BKASH}</b> (Payment option). Tell our team when we call to confirm your order.</p></fieldset>
+      <dl class="tots"><div><dt>Subtotal</dt><dd id="sSub"></dd></div><div><dt>Delivery</dt><dd id="sDel"></dd></div><div class="tot"><dt>Total (Cash on Delivery)</dt><dd id="sTot"></dd></div></dl>
+      <p class="pod">{ic("cash")} Pay on delivery</p>
+      <details class="pay-more"><summary>Prefer to pay by bKash?</summary><p>bKash merchant account <b>{BKASH}</b> (Payment option). Tell our team when we call to confirm your order.</p></details>
+      <p class="fine">{ic("shield")} Your details are used to process and deliver your order. See our <a href="privacy.html">privacy policy</a>.</p>
       <p class="err-box" id="sendErr" role="alert" hidden>Sorry, we couldn't place your order. Please check your connection and try again, or call us on {PHONE_DISPLAY}.</p>
       <div class="co-submit"><button class="btn lg block" type="submit" id="submitBtn">Place order</button></div>
-      <p class="fine center">{ic("shield")} Your details are used only to deliver your order.</p>
     </form>
-    <aside class="summary" aria-label="Order summary"><details class="sum-d" id="sumD" open>
-      <summary class="sum-t"><span>Order summary</span><b id="sumTop"></b></summary>
-      <div id="coLines"></div>
-      <dl><div><dt>Subtotal</dt><dd id="sSub"></dd></div><div><dt>Delivery</dt><dd id="sDel"></dd></div><div class="tot"><dt>Total (COD)</dt><dd id="sTot"></dd></div></dl>
-      <p class="fine"><a class="lnk-b" href="index.html#shop">← Add more pairs</a> · <a class="lnk-b" href="https://wa.me/{WA}" target="_blank" rel="noopener">Chat on WhatsApp</a></p>
-    </details></aside>
-  </div>
-</div></section>
+  </div></section>
 """
-    h += footer()
+    h += footer(short=True)
     write("checkout.html", h)
 
 def page_thanks():
     h = head("Thank you — Babyglee", "Your Babyglee order has been placed.", "thanks", extra='<meta name="robots" content="noindex">')
     h += header()
     h += f"""<section class="sec"><div class="wrap narrow">
-  <div class="done" id="done" hidden>
+  <div class="done" id="done" data-clarity-mask="true" hidden>
     <span class="okc">{ic("check")}</span><h1>Thank you! Your order is placed.</h1>
     <p>Order ID <b id="oid"></b></p>
     <dl class="recap"><div><dt>Items</dt><dd><ul class="ritems" id="rItems"></ul></dd></div><div><dt>Deliver to</dt><dd id="rA"></dd></div><div class="tot"><dt>Pay on delivery</dt><dd id="rT"></dd></div></dl>

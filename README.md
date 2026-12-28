@@ -30,6 +30,17 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-29: Shorter checkout, new product copy, no floating WhatsApp (brief BG06)
+- Backup of the live site before the change: `backups/site-2026-12-29-before-short-checkout.zip`.
+- **Checkout:** one heading, one line per pair (Edit opens quantity, remove, add another pair), then name, mobile, district, address, delivery charge. Item, name and phone fit on the first 360 x 740 screen. Email and country are no longer asked. Short footer, no WhatsApp on this page.
+- **Orders:** `api/order.php` accepts only orders for Bangladesh. The same order sent again after a lost answer keeps its ID, so it is stored once. The orders CSV has a new last column `Shipping country`; the existing `Country` column is still the visitor's country from the IP address.
+- **Macaw price:** the old price ৳4,500 is removed (database step 15, runs once). Set a verified regular price in Admin > Products > Old price. The discount label is now an amount ("Save ৳510"), also on the home cards.
+- **Copy:** new home banner, "Look, I did it myself!" replaces the old Why Babyglee section with its health claims, a text for each style, a small feature block, "Questions from parents". Macaw shows only strap and sole until the other two features are confirmed (`HAS` in `tools/build.py`).
+- **WhatsApp:** the floating button is replaced by links under the size button and under the home collection. `whatsapp_click` now has `link_location` `sizing_help`, `collection_help` or `page_link` (`floating_button` is no longer sent).
+- Admin > Products: up to 7 extra photos (was 6). Checkout form and thank-you details carry `data-clarity-mask`.
+- Not published: the six AI on-foot drafts. The five Bounce drafts differ from the real shoes (second strap, materials, colours).
+- Files: `tools/build.py`, `assets/main.js`, `assets/shop.css`, all pages, `api/order.php`, `api/lib.php`, `admin/index.php`, `docs/`, `CLAUDE.md`.
+
 ### 2026-12-28: New front end: the BG04 design is now the live shop
 - Backup of the live site before the change: `backups/site-2026-12-28-before-new-front-end.zip`.
 - The previewed design replaces the old pages at the same addresses (`/`, `/checkout.html`, `/thank-you.html`, policies), connected to the same backend: products, prices, sizes, stock, delivery charges and reviews come from Admin; orders and incomplete orders go to Admin. `api/`, `admin/` and the database are unchanged.

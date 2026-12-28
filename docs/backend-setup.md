@@ -37,7 +37,7 @@ Use **HTTPS** (cPanel → SSL/TLS Status → AutoSSL). The admin login cookie is
   **Period:** Today, Yesterday, 7 / 30 / 90 days, or **Custom** (From and To dates, up to one year, never in the future). For a single day (Today, Yesterday or a one-day custom range) the chart shows orders per hour. The Ads page has the same period buttons. Days start and end at midnight Bangladesh time (the server clock that stamps the orders). The "Today" card is always today.
 - **Products:** edit name, price, old price, international price (€), colour, sizes in stock, image; hide or remove; add new products.
   A new product appears in the product grid on the landing page automatically.
-  Use *More photos* (up to 6) to add extra pictures; the website shows them as thumbnails under the main photo.
+  Use *More photos* (up to 7) to add extra pictures; the website shows them as thumbnails under the main photo.
 - **Settings:** GTM container ID, delivery charges, WhatsApp number, Meta Conversions API, password.
   Website changes go live within about a minute.
 - **Invoice and sticker:** open an order and use *Print invoice (A4)* or *Print sticker (3×4)*, or tick several orders in the list and choose a print action.

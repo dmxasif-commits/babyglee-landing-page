@@ -19,6 +19,7 @@ $errors = [];
 if (mb_strlen($name) < 2) $errors[] = 'name';
 if ($phone === '') $errors[] = 'phone';
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'email';
+if (!in_array(strtolower($str('country', 60)), ['bangladesh', 'bd'], true)) $errors[] = 'country';   // this shop delivers in Bangladesh only; not the same as the visitor country (IP) kept in the tracking
 if ($district === '') $errors[] = 'district';
 if (mb_strlen($address) < 10) $errors[] = 'address';
 
