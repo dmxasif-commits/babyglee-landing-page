@@ -29,6 +29,12 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-28: BG04 preview: the owner's photo selection for the Bounce styles
+- Backup of the live site before the change: `backups/site-2026-12-28-before-bounce-photos.zip`.
+- The 22 photos chosen by the owner, in the owner's order: Black 5, Dark Navy 5, Blue & Beige 4, Charcoal Grey 4, Multi Color 4. They replace the 18 from the previous round.
+- The grey side bars of the supplied files are removed, so every photo fills the 4:3 slider (1200x900).
+- Files: `preview/img/`, `preview/*.html`, `tools/build.py` (reads the photo list from the folder). The live pages are unchanged.
+
 ### 2026-12-28: BG04 preview: more photos for the five Bounce styles
 - Backup of the live site before the change: `backups/site-2026-12-28-before-bg04-photos.zip`.
 - Blue & Beige, Dark Navy and Black now have 3 photos each, Multi Color 4 and Charcoal Grey 5 (before: one each). They are Babyglee's own product photos, cropped to 1200x900.
