@@ -29,6 +29,14 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-28: BG04 preview: home page, all six styles and fixes from the owner's review
+- Backup of the live site before the change: `backups/site-2026-12-28-before-bg04-home.zip`.
+- `/preview/` is now a home page (Macaw banner, all six styles, customer reviews); each style has its own page: `macaw`, `multi-color`, `grey`, `blue-beige`, `navy`, `black` (`.html`).
+- Size finder: a size the style does not have can no longer be selected; the styles that do have it are offered instead, with the size already chosen. The size chart fits small screens and greys out sizes the style does not have.
+- "Add more pairs" goes to the list of all styles. The order summary at checkout starts open.
+- Reviews shown are the real ones from Admin → Reviews; nothing is written in the code.
+- Files: `preview/` (new `shop.js`), `tools/build.py`. The live pages, `assets/main.js` and `assets/style.css` are unchanged; the preview still sends no orders or tracking.
+
 ### 2026-12-28: BG04 design preview (separate, unlisted pages)
 - Backup of the live site before the change: `backups/site-2026-12-28-before-bg04-preview.zip`.
 - New folder `preview/`: a Macaw product page (photo slider, "Select size" sheet, Add to bag, Buy now) and the shop's own checkout and thank-you page in the BG04 colours. Address after deploy: `/preview/`.

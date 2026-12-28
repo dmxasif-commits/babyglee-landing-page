@@ -483,6 +483,8 @@ def page_thanks():
 
 # ---------- BG04 preview (preview/): a separate, unlisted product page + the shop's own checkout, for the owner to try on a phone ----------
 # No order, lead or tracking leaves these pages: preview/setup.js switches the endpoints off and assets/tracking.js is not loaded. The live pages do not link here.
+PV_PAGES = {"macaw-series": "macaw.html", "bounce-blue-beige": "blue-beige.html", "bounce-grey": "grey.html", "bounce-navy-brown": "navy.html", "bounce-black": "black.html", "bounce-sky-blue": "multi-color.html"}
+
 def pv_page(name, title, page, main, sheets="", scripts="", body_cls=""):
     """Writes preview/<name>: own header and footer, shared style.css / main.js, live product data."""
     def a(path): return "../" + asset(path)
@@ -502,23 +504,37 @@ def pv_page(name, title, page, main, sheets="", scripts="", body_cls=""):
 <link rel="stylesheet" href="{own('style.css')}">
 <script src="../assets/config.js"></script>
 <script src="../assets/products.js"></script>
+<script src="../assets/reviews.js"></script>
+<script>window.BG04_PAGES = {json.dumps(PV_PAGES)};</script>
 <script src="{own('setup.js')}"></script>
 </head>
 <body data-page="{page}" class="{body_cls}">
 {SPRITE}
 <div class="pv-note">DESIGN PREVIEW · No real order is placed</div>
 <header class="pv-hdr"><a href="index.html" aria-label="Babyglee"><img src="../img/logo.webp" alt="Babyglee" width="117" height="87"></a>
-  <nav aria-label="Main"><button type="button" data-open-size>Size guide</button><a class="bag" href="checkout.html">Bag <i class="js-cart-count">0</i></a></nav></header>
+  <nav aria-label="Main"><a href="index.html#shop">Shop</a><button type="button" data-open-size>Size guide</button><a class="bag" href="checkout.html">Bag <i class="js-cart-count">0</i></a></nav></header>
 {main}
 <footer class="pv-ftr"><a href="../shipping-returns.html">Delivery &amp; exchanges</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a><br>Babyglee · Bangladesh</footer>
 {sheets}{size_sheet}<div class="toast" id="toast" role="status"></div>
+<script src="{own('shop.js')}"></script>
 {scripts}<script src="{a('assets/main.js')}"></script>
 </body>
 </html>
 """, encoding="utf-8")
 
+PV_REVIEWS = """<section class="pv-sec" id="pvReviews" hidden><div class="pv-head"><h2>What parents say</h2><span id="pvRvN"></span></div><div class="rvs" id="pvRvT" tabindex="0" aria-label="Customer reviews"></div></section>"""
+
+def pv_home():
+    main = f"""<main>
+  <a class="pv-hero" href="macaw.html"><img src="../img/macaw-1.webp" alt="Babyglee Macaw Series sneaker" width="1200" height="900"><div><span class="kick">Macaw Series · EU 26–30</span><h1>Little feet, big plans.</h1><p>A splash of colour for their next day out.</p><span class="btn">Shop Macaw · <span data-price="macaw-series"></span></span></div></a>
+  <ul class="p-trust pv-pad"><li>{ic("cash")}<span><b>Cash on Delivery</b> across Bangladesh</span></li><li>{ic("truck")}<span>Delivered in <b>{DELIVERY}</b></span></li><li>{ic("exchange")}<span><b>72-hour exchange</b></span></li></ul>
+  <section class="pv-sec" id="shop"><div class="pv-head"><h2>All styles</h2><button type="button" class="p-guide" data-open-size>Find their size</button></div><div class="grid" data-grid></div></section>
+  {PV_REVIEWS}
+</main>"""
+    pv_page("index.html", "Kids' sneakers", "home", main)
+
 def pv_product(name, p):
-    main = f"""<main><div class="pdp" id="pdp" data-slug="{p['slug']}">
+    main = f"""<main><a class="pv-back" href="index.html#shop">‹ All styles</a><div class="pdp" id="pdp" data-slug="{p['slug']}">
   <section class="g" aria-label="Photos"><span class="g-tag" id="pTag" hidden></span><div class="g-track" id="gTrack" tabindex="0"></div>
     <button type="button" class="g-nav" id="gPrev" aria-label="Previous photo" hidden>{ic("chev")}</button><button type="button" class="g-nav" id="gNext" aria-label="Next photo">{ic("chev")}</button><div class="g-dots" id="gDots"></div></section>
   <section class="info"><h1 id="pName">{p['name']}</h1>
@@ -530,6 +546,8 @@ def pv_product(name, p):
     <details><summary>How ordering works</summary><p>Choose a size and enter your delivery details. We call you to confirm the size and address before shipping. You pay the courier in taka when the parcel arrives.</p></details>
     <details><summary>Exchange policy</summary><p>Exchange within 72 hours of receiving your shoes, for unworn items in the original packaging. Delivery and return charges apply unless the error is ours. <a href="../shipping-returns.html">Full policy</a></p></details>
   </section></div>
+  {PV_REVIEWS}
+  <section class="pv-sec"><div class="pv-head"><h2>More styles</h2></div><div class="grid" data-grid="{p['slug']}"></div></section>
   <section class="sec" id="gone" hidden><div class="wrap narrow"><h1>This style is not available right now</h1><p>Message us on WhatsApp and we will help you choose.</p></div></section></main>
 <div class="pv-bar" id="buyBar"><div><button type="button" class="btn ghost" id="addBag">Add to bag</button><button type="button" class="btn" id="buyNow">Buy now</button></div></div>"""
     x = f'<button class="icon-btn" type="button" data-close aria-label="Close">{ic("close")}</button>'
@@ -545,11 +563,13 @@ def pv_product(name, p):
     pv_page(name, p["name"], "product", main, sheets, f'<script src="product.js?v={v}"></script>\n', "has-bar")
 
 def page_preview():
-    pv_product("index.html", next(p for p in PRODUCTS if p["key"] == "macaw"))
+    pv_home()
+    for p in PRODUCTS:
+        pv_product(PV_PAGES[p["slug"]], p)
     # checkout and thank-you: the body of the real pages, so the preview always has the shop's current checkout
     for name, title, page in (("checkout.html", "Checkout", "checkout"), ("thank-you.html", "Thank you", "thanks")):
         h = (OUT / name).read_text(encoding="utf-8")
-        body = h[h.index("<main>"):h.index("</main>") + 7].replace("index.html#shop", "index.html")
+        body = h[h.index("<main>"):h.index("</main>") + 7]
         pv_page(name, title, page, body)
 
 def write_data_files():

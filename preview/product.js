@@ -33,7 +33,7 @@
   const sync = () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i)); $('#gPrev').hidden = i <= 0; $('#gNext').hidden = i >= p.images.length - 1; };
   const step = d => track.scrollBy({ left: d * track.clientWidth, behavior: 'smooth' });
   $('#gPrev').onclick = () => step(-1); $('#gNext').onclick = () => step(1);
-  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true }); sync(); dots.hidden = p.images.length < 2;
+  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true }); sync(); dots.hidden = p.images.length < 2; if (p.images.length < 2) $('.g').classList.add('solo');   // single photos are cut-outs on a clear background: show the whole shoe
 
   /* ---------- sheets (main.js closes them: [data-close]) ---------- */
   let back = null;
@@ -57,6 +57,20 @@
   $('#pick').onclick = () => openPick('');
   $('#pvGrid').addEventListener('click', e => { const b = e.target.closest('.pk-chip'); if (b && !b.disabled) choose(+b.dataset.eu); });
   $$('[data-open-size]').forEach(b => { b.sizeTarget = choose; });
+  /* size finder: main.js suggests a size from the whole chart; on a product page only a size this style has can be selected, otherwise other styles are offered */
+  const inp = $('#szCm'), wide = $('#szWide'), use = $('#szUse'), alt = document.createElement('div'); alt.className = 'sz-alt'; alt.hidden = true; use.after(alt);
+  $$('#sizeModal tr[data-eu]').forEach(r => { if (!sizes.includes(+r.dataset.eu)) r.classList.add('na'); });
+  const fit = () => {
+    const m = /\d+/.exec($('#szOut').textContent), eu = m ? +m[0] : 0, ok = sizes.includes(eu) && !out.includes(eu);
+    alt.hidden = !eu || ok; if (!eu || ok) return;
+    use.hidden = true;
+    const cards = window.BG04.cardsFor(eu, slug), what = sizes.includes(eu) ? `EU ${eu} is sold out in ${p.name}.` : `${p.name} comes in EU ${sizes[0]}–${sizes[sizes.length - 1]}, so it will not fit this foot length.`;
+    const t = document.createElement('p'); t.textContent = what + (cards ? ` These styles have EU ${eu}:` : ' Message us on WhatsApp and we will help.');
+    alt.innerHTML = cards ? `<div class="grid">${cards}</div>` : ''; alt.prepend(t);
+  };
+  const later = () => setTimeout(fit, 0);   // after main.js has worked out the size
+  inp.addEventListener('input', later); wide.addEventListener('change', later);
+  document.addEventListener('click', e => { if (e.target.closest('[data-open-size]')) later(); });
   $('#pvFind').addEventListener('click', () => { const w = want; close(pick); want = w; });
   $('#guide').addEventListener('click', () => { want = ''; });
 
@@ -76,4 +90,5 @@
   }
   $('#buyNow').onclick = () => act('buy'); $('#addBag').onclick = () => act('add');
   addEventListener('pageshow', count); count();
+  const asked = +new URLSearchParams(location.search).get('eu'); if (asked && sizes.includes(asked) && !out.includes(asked)) choose(asked);   // coming from another style's size finder
 })();
