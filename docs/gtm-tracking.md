@@ -21,13 +21,13 @@ All values are in **BDT**. Every event has a unique `event_id`.
 
 | Event | When | Notes |
 |---|---|---|
-| `page_data` | every page load | `page_type` (landing, checkout, thank_you, info), `site_section` (store / landing), `currency`, `country`, `visitor` (fbp, fbc, UTMs, click IDs) |
-| `view_item_list` | a product grid scrolls into view | `item_list_id`: `home_featured`, `shop`, `related` |
+| `page_data` | every page load | `page_type` (landing, product, checkout, thank_you, info), `site_section` (store / landing), `currency`, `country`, `visitor` (fbp, fbc, UTMs, click IDs) |
+| `view_item_list` | a product grid scrolls into view | `item_list_id`: `landing` (home), `related` (product page) |
 | `select_item` | tap a product card | list + item |
-| `view_item` | landing page load (first product) | |
+| `view_item` | product page load (that product) | `page_type: product` |
 | `add_to_cart` | Add to cart, Quick add, Buy now | Buy now also sends `buy_now: true` |
 | `remove_from_cart` | remove / decrease in cart | |
-| `view_cart` | cart page, or cart drawer opened | |
+| `view_cart` | checkout page load | |
 | `generate_lead` | a valid mobile number typed in checkout but the order not finished (incomplete order); `lead_type: incomplete_checkout` | |
 | `begin_checkout` | checkout page load (page 2) | |
 | `add_shipping_info` | name, phone, district and address are all valid | `shipping_tier`, customer data attached |
