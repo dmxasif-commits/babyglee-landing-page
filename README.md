@@ -4,7 +4,8 @@ Kids' sneakers sold on a three-step landing page, built for phones (visitors com
 
 | Step | File | What happens |
 |---|---|---|
-| 1 | `index.html` | Hero, five products (colour, photo gallery, sizes EU 21–36, add several to the cart), why Babyglee® (benefits with the photo), size finder, customer reviews, how ordering works, FAQ |
+| 1 | `index.html` | Macaw banner, all styles, customer reviews, why Babyglee®, partners, how ordering works, FAQ |
+| 1 | `macaw.html`, `blue-beige.html`, `grey.html`, `navy.html`, `black.html`, `multi-color.html` | One page per style: photos, size, size finder, Add to bag / Buy now. A product added in Admin is shown by `product.html?p=<slug>` and appears on the home page by itself |
 | 2 | `checkout.html` | Edit the cart, name, +88 mobile number, district, address, Cash on Delivery, place order |
 | 3 | `thank-you.html` | Order confirmation; the `purchase` event fires here once |
 
@@ -13,7 +14,7 @@ Plus `shipping-returns.html`, `privacy.html`, `terms.html`.
 ## How it is built
 
 - Pages are generated: edit `tools/build.py`, then run `python3 tools/build.py`. Do not hand-edit the generated `.html` files.
-- `assets/main.js` (behaviour), `assets/style.css` (design), `assets/tracking.js` (GTM data layer, see `docs/gtm-tracking.md`).
+- `assets/main.js` (behaviour), `assets/style.css` (base styles), `assets/shop.css` (design), `assets/tracking.js` (GTM data layer, see `docs/gtm-tracking.md`).
 - Backend: PHP 7.4+/8 + MySQL on cPanel hosting: `api/` (orders, live data, incomplete orders, optional Meta Conversions API) and `admin/` (orders, status, invoices, stickers, ads/UTM, stock, staff logins, reviews, photo gallery). Setup: `docs/backend-setup.md`.
 - Without the backend (for example GitHub Pages) the site still works as a demo: orders are kept only in the visitor's browser and a demo notice is shown.
 
@@ -28,6 +29,16 @@ Plus `shipping-returns.html`, `privacy.html`, `terms.html`.
 See `CLAUDE.md`: record every change below, back up before changing, mobile first, never commit `api/config.php`.
 
 ## Changelog
+
+### 2026-12-28: New front end: the BG04 design is now the live shop
+- Backup of the live site before the change: `backups/site-2026-12-28-before-new-front-end.zip`.
+- The previewed design replaces the old pages at the same addresses (`/`, `/checkout.html`, `/thank-you.html`, policies), connected to the same backend: products, prices, sizes, stock, delivery charges and reviews come from Admin; orders and incomplete orders go to Admin. `api/`, `admin/` and the database are unchanged.
+- New: a page for each style, and `product.html?p=<slug>` for products added later in Admin.
+- Kept from the old home page: why Babyglee®, partners, how ordering works, FAQ, contact details, WhatsApp button, euro reference price. Removed: the 3D showcase, the product cards with a size picker on the home page, the cart pop-up (the bag opens checkout) and the Google Fonts download.
+- Tracking: same events. `view_item` is now sent on the product page with that product (before: on the home page, always the first product). `page_type` can also be `product`. Buy now sends `add_to_cart` with `buy_now: true`.
+- Old links keep working: `#p-<slug>` opens the product page (UTMs kept), `#shop`, `#why`, `#faq`, `#size` as before, and `/preview/` goes to the live pages.
+- The picture and address used when a page is shared on Facebook now point to the live domain.
+- Files: `tools/build.py`, `assets/main.js`, `assets/shop.css` (was `preview/style.css`), all pages, `.htaccess`, `tools/deploy.sh`, `docs/gtm-tracking.md`; `preview/` removed.
 
 ### 2026-12-28: Live shop: photo galleries for the five Bounce products
 - Backup of the live site before the change: `backups/site-2026-12-28-before-live-bounce-photos.zip`.

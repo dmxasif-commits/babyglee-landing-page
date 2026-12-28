@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generates the Babyglee landing site (index, checkout, thank-you, policies) into the repo root: python3 tools/build.py"""
+"""Generates the Babyglee landing site (home, product pages, checkout, thank-you, policies) into the repo root: python3 tools/build.py"""
 import hashlib, json, pathlib, re
 
 OUT = pathlib.Path(__file__).resolve().parent.parent
-BASE = "https://dmxasif-commits.github.io/babyglee-landing-page/"  # change if you move to a custom domain
+BASE = "https://shop.babygleebd.com/"  # the live address, used for the picture and link that Facebook shows when a page is shared
 PRICE, LIST = 1290, 1800
 PRICE_INTL = 35  # international price in euro, no discount (the field and JSON key keep the old name "priceUsd")
 WA = "8801974974973"
@@ -24,6 +24,9 @@ PRODUCTS = [
     dict(key="black", slug="bounce-black", img="black-01-angled-pair", hero_img="black", gallery=["black-01-angled-pair", "black-02-upper-detail", "black-03-outsole-and-front", "black-04-side-pair", "black-05-top-and-side"], name="Black", short="Black", color="#262626"),
     dict(key="sky-blue", slug="bounce-sky-blue", img="multi-color-01-front-pair", hero_img="sky-blue-yellow", gallery=["multi-color-01-front-pair", "multi-color-02-angled-pair", "multi-color-03-side-profile", "multi-color-04-front-and-side"], name="Multi Color", short="Multi Color", color="#3fb4e8", price=1800, list=1800),   # Multi Color: full price, no discount
 ]
+
+# Page of each style. A product added later in Admin has no file here and is shown by product.html?p=<slug>.
+PAGES = {"macaw-series": "macaw.html", "bounce-blue-beige": "blue-beige.html", "bounce-grey": "grey.html", "bounce-navy-brown": "navy.html", "bounce-black": "black.html", "bounce-sky-blue": "multi-color.html"}
 
 ICONS = {
  "bag": '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 016 0"/>',
@@ -101,31 +104,31 @@ def asset(path):
     f = OUT / path
     return f"{path}?v={hashlib.md5(f.read_bytes()).hexdigest()[:8]}" if f.exists() else path
 
-def head(title, desc, page, img="img/sky-blue-yellow.webp", extra=""):
+def head(title, desc, page, img="img/macaw-1.webp", extra="", body_cls=""):
+    cls = f' class="{body_cls}"' if body_cls else ""
     return f'''<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="{BASE}{img}">
-<meta name="theme-color" content="#24babc">
+<meta name="theme-color" content="#006a69">
 {icon_links()}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{asset('assets/style.css')}">
+<link rel="stylesheet" href="{asset('assets/shop.css')}">
 <script src="assets/config.js"></script>
 <script src="assets/products.js"></script>
 <script src="assets/reviews.js"></script>
+<script>window.BG_PAGES = {json.dumps(PAGES)};</script>
 <script src="{asset('assets/tracking.js')}"></script>
 {extra}
 </head>
-<body data-page="{page}">
+<body data-page="{page}"{cls}>
 {SPRITE}
 '''
 
@@ -133,9 +136,6 @@ def write(name, html):
     (OUT / name).write_text(html, encoding="utf-8")
 
 # ---------- reusable blocks ----------
-def trust_strip():
-    return f'<section class="trust"><div class="trust-dlv"><div class="wrap">{ic("truck")}<p>Order today, delivered in <b>{DELIVERY}</b> across Bangladesh</p></div></div></section>'
-
 WHY = [   # (icon-free) label, text, hotspot position on the photo (None = no hotspot)
  ("Breathable Microfiber", "Keeps little feet comfortable and healthy all day long.", (20, 58)),
  ("Soft &amp; Comfortable Cushioning", "Protects growing joints during every jump and run.", (74, 24)),
@@ -162,7 +162,7 @@ FAQ = [
  ("What is Babyglee?", "Babyglee is your destination for high-quality, comfortable and stylish shoes for children aged 1 to 10 years. We focus on durable, safe and supportive footwear for all occasions."),
  ("How do I find the right shoe size?", "Use our size guide: measure your child's foot, type the length in cm and we suggest the size. The insole should be your child's foot length + 1 cm (shown in cm and inches in the size table). For wide feet or thick socks, go one size up. We also confirm the size with you by call or message before shipping."),
  ("Which sizes do you have?", "The Bounce series comes in EU sizes 21 to 36, suitable for roughly ages 1 to 10. The exclusive Macaw Series comes in EU sizes 26 to 30."),
- ("How do I place an order?", "Choose a size for each colour you like, add them to your cart, then check out once with your delivery details. We call you to confirm your sizes and delivery before shipping."),
+ ("How do I place an order?", "Choose a size for each colour you like, add them to your bag, then check out once with your delivery details. We call you to confirm your sizes and delivery before shipping."),
  ("Where do you deliver from, and how long does it take?", f"Our head office is in Dhaka, Bangladesh, and we deliver to homes across Bangladesh, inside and outside Dhaka. Delivery takes {DELIVERY} everywhere."),
  ("What are the shipping costs?", "The delivery charge for inside Dhaka and outside Dhaka is shown at checkout before you confirm your order. Full details are on our Shipping &amp; Returns page."),
  ("Can I track my order?", "Yes. Once your order is dispatched, the courier gives you a tracking number, and you can use it on the courier's website for live updates on your delivery."),
@@ -195,7 +195,7 @@ def contact_fields():
         <label class="opt"><input type="radio" name="area" value="outside"><span><b>Outside Dhaka</b><em id="chO"></em></span></label></div></fieldset>"""
 
 def simple_page(fname, title, desc, key, eyebrow, h1, body):
-    h = head(f"{title} — Babyglee", desc, key) + header(key)
+    h = head(f"{title} — Babyglee", desc, key) + header()
     h += f'<section class="page-hero"><div class="wrap"><span class="eyebrow">{eyebrow}</span><h1>{h1}</h1></div></section><section class="sec"><div class="wrap narrow prose">{body}</div></section>'
     write(fname, h + footer())
 
@@ -251,31 +251,23 @@ def page_terms():
 
 
 # ======================================================================= landing site
-def header(active="landing"):
-    landing = active == "landing"
-    links = ('<a href="#shop">Shop</a><a href="#why">Why Babyglee®</a><a href="#size">Size Guide</a><a href="#reviews" id="navReviews" hidden>Reviews</a><a href="#faq">FAQ</a>'
-             if landing else '<a href="index.html#shop">Shop</a><a href="index.html#why">Why Babyglee®</a><a href="index.html#faq">FAQ</a>')
-    return f"""<div class="topbar"><div class="wrap"><span>{ic("truck")} Available in Bangladesh</span><span>Designed for European markets</span><span>{ic("cash")} Cash on Delivery</span><span>{ic("exchange")} 72-Hour Easy Exchanges</span><a class="tb-tel" href="tel:{PHONE_TEL}">{ic("phone")} (+880) 1974974973</a></div></div>
-<header class="hdr"><div class="wrap hdr-in">
-  <a class="brand" href="index.html" aria-label="Babyglee home"><img src="img/logo.webp" alt="Babyglee — Because we love them!" width="117" height="87"></a>
-  <nav class="nav" id="nav" aria-label="Main">{links}<a class="btn sm nav-cta" href="{'#shop' if landing else 'index.html#shop'}">Shop Now</a></nav>
-  <div class="ship" id="ship">
-    <button class="ship-btn" id="shipBtn" aria-expanded="false" aria-controls="shipMenu"><span class="flag-bd" role="img" aria-label="Bangladesh flag"></span><span class="ship-t"><small>Shipping to</small>Bangladesh<span class="cur"> · ৳ BDT</span></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
-    <div class="ship-menu" id="shipMenu" hidden>
-      <p class="sm-h">Shipping destination</p>
-      <div class="sm-opt on"><span class="flag-bd" role="img" aria-label="Bangladesh flag"></span><b>Bangladesh</b>{ic("check")}</div>
-      <p class="sm-n">Prices are in Bangladeshi taka (৳ BDT). The international price in euro is shown for reference.</p>
-      <ul class="sm-l"><li>{ic("truck")} Home delivery</li><li>{ic("cash")} Cash on Delivery</li><li>{ic("exchange")} 72-hour easy exchange</li></ul>
-    </div>
-  </div>
-  <a class="cart-btn" href="checkout.html" aria-label="Cart and checkout">{ic("bag")}<i class="js-cart-count">0</i></a>
-  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">{ic("menu")}</button>
-</div></header>
+def header():
+    return f"""<header class="pv-hdr"><a href="index.html" aria-label="Babyglee home"><img src="img/logo.webp" alt="Babyglee" width="117" height="87"></a>
+  <nav aria-label="Main"><a href="index.html#shop">Shop</a><button type="button" data-open-size>Size guide</button><a class="bag" href="checkout.html">Bag <i class="js-cart-count">0</i></a></nav></header>
 <main>
 """
 
-def footer(landing=False):
-    sheets = f"""<div class="sheet-wrap" id="sizeModal" hidden>
+def sheet_close(label="Close"):
+    return f'<button class="icon-btn" type="button" data-close aria-label="{label}">{ic("close")}</button>'
+
+SHOT_SHEET = f"""<div class="sheet-wrap" id="shotBox" hidden><div class="sheet-scrim" data-close></div>
+  <section class="sheet shot" role="dialog" aria-modal="true" aria-label="Customer review"><header><h3>Customer review</h3>{sheet_close()}</header>
+    <div class="sheet-body"><img id="shotImg" src="img/logo.webp" alt="Customer review screenshot"></div></section></div>
+"""
+
+def footer(sheets=""):
+    """Page end: footer, WhatsApp button, the size guide (every page) and the sheets a page adds."""
+    size_sheet = f"""<div class="sheet-wrap" id="sizeModal" hidden>
   <div class="sheet-scrim" data-close></div>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="szTitle">
     <header><h3 id="szTitle">Find the right size</h3><button class="icon-btn" type="button" data-close aria-label="Close size guide">{ic("close")}</button></header>
@@ -287,46 +279,7 @@ def footer(landing=False):
     </div>
   </section>
 </div>
-<div class="sheet-wrap" id="cartSheet" hidden>
-  <div class="sheet-scrim" data-close></div>
-  <section class="sheet cart-sheet" role="dialog" aria-modal="true" aria-labelledby="csTitle">
-    <header><h3 id="csTitle">Your cart</h3><button class="icon-btn" type="button" data-close aria-label="Close cart">{ic("close")}</button></header>
-    <div class="sheet-body"><div id="csLines"></div>
-      <div class="cs-empty" id="csEmpty" hidden><p>Your cart is empty.</p><button class="btn" type="button" data-close>Choose your pair</button></div></div>
-    <div class="cs-foot" id="csFoot"><div class="cs-tot"><span id="csCount">0 pairs</span><b id="csTotal">৳0</b></div><a class="btn block" id="csGo" href="checkout.html">Checkout</a><small>Delivery charge is added at checkout. Pay on delivery.</small></div>
-  </section>
-</div>
-<div class="sheet-wrap" id="pickSheet" hidden>
-  <div class="sheet-scrim" data-close></div>
-  <section class="sheet pick-sheet" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
-    <header><div><h3 id="pkTitle">Select size (EU)</h3><small id="pkName"></small></div><button class="icon-btn" type="button" data-close aria-label="Close">{ic("close")}</button></header>
-    <div class="sheet-body"><div class="pk-grid" id="pkGrid"></div>
-      <button type="button" class="btn block ghost find-size" data-open-size>{ic("ruler")} Not sure? Find the right size<small>Enter your child's foot length in cm</small></button></div>
-  </section>
-</div>
-<div class="sheet-wrap" id="addedPop" hidden>
-  <div class="sheet-scrim" data-close></div>
-  <section class="sheet added-pop" role="dialog" aria-modal="true" aria-labelledby="apTitle">
-    <header><h3 id="apTitle">{ic("check")} Added to your cart</h3><button class="icon-btn" type="button" data-close aria-label="Close">{ic("close")}</button></header>
-    <div class="sheet-body">
-      <div class="ap-item"><img id="apImg" src="img/logo.webp" alt="" width="84" height="72"><div><b id="apName"></b><span id="apMeta"></span></div></div>
-      <div class="ap-sum"><span id="apCount"></span><b id="apTotal"></b></div>
-      <div class="ap-btns"><button class="btn ghost" type="button" data-close>Continue shopping</button><a class="btn" id="apGo" href="checkout.html">Checkout</a></div>
-      <small class="ap-note">Delivery charge is added at checkout. {DELIVERY} delivery. Pay on delivery.</small>
-    </div>
-  </section>
-</div>
-<div class="sheet-wrap" id="shotBox" hidden>
-  <div class="sheet-scrim" data-close></div>
-  <section class="sheet shot" role="dialog" aria-modal="true" aria-label="Customer review">
-    <header><h3>Customer review</h3><button class="icon-btn" type="button" data-close aria-label="Close">{ic("close")}</button></header>
-    <div class="sheet-body"><img id="shotImg" src="img/logo.webp" alt="Customer review screenshot"></div>
-  </section>
-</div>
-""" if landing else ""
-    cartfab = f"""<div class="cartbar" id="cartBar" hidden><a class="btn" id="cbGo" href="checkout.html">Checkout</a></div>
-<button class="fab fab-cart" id="cartFab" type="button" aria-label="View cart" hidden>{ic("bag")}<i class="js-cart-count">0</i></button>
-""" if landing else ""
+"""
     return f"""</main>
 <footer class="ftr">
   <div class="wrap ftr-grid">
@@ -336,8 +289,8 @@ def footer(landing=False):
       <div class="soc"><a href="https://facebook.com/Babyglee.Official" target="_blank" rel="noopener" aria-label="Babyglee on Facebook">{ic("facebook")}</a>
       <a href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-label="WhatsApp">{ic("whatsapp")}</a></div>
     </div>
-    <div><h4>Customer Care</h4><a href="shipping-returns.html">Shipping &amp; returns</a><a href="index.html#faq">FAQ</a><a href="index.html#size">Size guide</a></div>
-    <div><h4>Shop</h4><a href="index.html#shop">The Bounce series</a><a href="index.html#why">Why Babyglee®</a></div>
+    <div><h4>Customer Care</h4><a href="shipping-returns.html">Shipping &amp; returns</a><a href="index.html#faq">FAQ</a><button type="button" data-open-size>Size guide</button></div>
+    <div><h4>Shop</h4><a href="macaw.html">Macaw Series</a><a href="index.html#shop">All styles</a><a href="index.html#why">Why Babyglee®</a></div>
     <div><h4>Company</h4><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms &amp; conditions</a></div>
     <div class="ftr-contact"><h4>Reach Us</h4>
       <a href="https://wa.me/{WA}">{ic("whatsapp")} {PHONE_DISPLAY}</a>
@@ -349,7 +302,7 @@ def footer(landing=False):
   <div class="wrap ftr-bottom"><span>© 2025 Babyglee® — A concern of AMC Knit Composite Ltd.</span><span>Trademark Reg. No. 210926 (Class 25) · Trade licence TRAD/DNCC/090476/2022</span></div>
 </footer>
 <a class="fab fab-wa" id="waFab" href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{ic("whatsapp")}</a>
-{cartfab}{sheets}<div class="toast" id="toast" role="status"></div>
+{size_sheet}{sheets}
 <script src="{asset('assets/main.js')}"></script>
 </body>
 </html>
@@ -369,77 +322,66 @@ def partners_block():
     return (f'<section class="partners" id="partners" aria-labelledby="ptTitle"><div class="wrap"><h2 id="ptTitle">Our Official Partners</h2></div>'
             f'<div class="pmarq"><div class="ptrack"><ul class="plogos">{"".join(items)}</ul><ul class="plogos" aria-hidden="true">{"".join(copy)}</ul></div></div></section>\n')
 
-def showcase_block():
-    # 3D showcase inside the hero (replaces the single-photo stage): every pair stands on its own CSS podium. Swipe / arrows / dots; tap the front pair to go to the shop.
-    pods = ["mint", "cream", "sage", "cream", "mint"]
-    def sc_item(i, p):
-        hi = ' fetchpriority="high"' if i == 0 else ""
-        if p.get("photo"):
-            return (f'<li class="sc-item is-photo" data-i="{i}" data-slug="{p["slug"]}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-photo"><img src="img/{p.get("hero_img", p["img"])}.webp" alt="Babyglee {p["name"]} sneakers with the illustrated box" draggable="false"{hi}>'
-                    f'<span class="sc-tag">{p.get("tag", "")}</span></div></li>')
-        return (f'<li class="sc-item" data-i="{i}" data-slug="{p["slug"]}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-shoe"><img src="img/{p.get("hero_img", p["img"])}.webp" alt="Babyglee Bounce sneakers, {p["name"]}" draggable="false"{hi}></div><div class="sc-pod {pods[i % 5]}"></div></li>')
-    items = "".join(sc_item(i, p) for i, p in enumerate(PRODUCTS))
-    dots = "".join(f'<button type="button" class="sc-dot" data-go="{i}" aria-label="Show {p["name"]}"></button>' for i, p in enumerate(PRODUCTS))
-    return (f'<div class="hero-sc" role="group" aria-label="Babyglee sneakers"><div class="sc-scene" id="scScene"><div class="sc-arch a1"></div><div class="sc-arch a2"></div><div class="sc-light"></div>'
-            f'<button type="button" class="sc-nav prev" aria-label="Previous colour">{ic("chev")}</button><button type="button" class="sc-nav next" aria-label="Next colour">{ic("chev")}</button>'
-            f'<ul class="sc-ring" id="scRing">{items}</ul></div>'
-            f'<div class="sc-meta"><span class="sc-info"><span class="sc-sw" id="scSw"></span><b id="scName"></b></span><span class="sc-dots">{dots}</span></div></div>')
+REVIEWS = """<section class="pv-sec" id="reviews" hidden><div class="pv-head"><h2>What parents say</h2><span id="rvN"></span></div><div class="rvs" id="rvTrack" tabindex="0" aria-label="Customer reviews"></div></section>
+"""
 
 def page_index():
+    steps = [("Choose", "Pick your favorite style and size."), ("Checkout", "Enter your address with Cash on Delivery."), ("Get Delivered", f"Receive your package right at your doorstep in {DELIVERY}.")]
     h = head("Babyglee® — International Kids' Sneakers, Available in Bangladesh", "International kids' sneaker brand designed for European markets and available in Bangladesh. The exclusive Macaw Series and the Bounce series in five colours, EU sizes 21–36, Cash on Delivery and 72-hour easy exchange.", "landing", extra=faq_ld())
-    h += header("landing")
-    steps = [("1", "Choose", "Pick your favorite style and size."), ("2", "Checkout", "Enter your address with Cash on Delivery."), ("3", "Get Delivered", f"Receive your package right at your doorstep in {DELIVERY}.")]
-    h += f"""<section class="hero" id="top">
-  <div class="blob b1"></div><div class="blob b2"></div>
-  <div class="wrap hero-in">
-    <div class="hero-copy">
-      <a class="hero-new" href="#p-macaw-series"><b>New</b> Exclusive Macaw Series</a>
-      <h1>Designed for active,<br><span class="grad">healthy feet development.</span></h1>
-      <p class="lead">Many kids wear generic sneakers that harm their developing feet. Babyglee® offers premium sneakers at an accessible price so your child can play comfortably and grow healthy.</p>
-      <div class="cta"><a class="btn lg" href="#shop">Choose your pair</a><button class="btn lg ghost" type="button" data-open-size>Find my kid's size</button></div>
-      <div class="price-tag"><b>{fmt(PRODUCTS[0].get("price", PRICE))}</b><span>(Cash on Delivery)</span></div>
-      <p class="usd-note"{" hidden" if not PRODUCTS[0].get("usd", PRICE_INTL) else ""}>International price: <b>€{PRODUCTS[0].get("usd", PRICE_INTL)}</b></p>
-    </div>
-    {showcase_block()}
-  </div>
-</section>
-{trust_strip()}
-<section class="sec" id="shop"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">The Bounce series</span><h2>Pick your pairs</h2><p>Choose your size, fill your cart, and check out all at once.</p></div>
-  <div class="pgrid" id="grid" data-list="landing"><p class="empty-note">Loading the collection…</p></div>
-  <noscript><p class="empty-note">Please turn on JavaScript to choose your pairs, or order on WhatsApp.</p></noscript>
-</div></section>
-{why_section()}
-<section class="sec alt" id="size"><div class="wrap size-box">
-  <div>
-    <span class="eyebrow">Size Guide</span><h2>Find the right size in seconds</h2>
-    {finder("fs")}
-  </div>
-  <div class="size-tbl">{size_table()}</div>
-</div></section>
-<section class="sec" id="reviews" hidden><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">Reviews</span><h2>What parents say</h2><p id="rvSum"></p></div>
-  <div class="rv-track" id="rvTrack"></div>
-</div></section>
-{partners_block()}<section class="sec alt" id="how"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">How it works</span><h2>Three-Step Order Process</h2></div>
-  <div class="steps3">{"".join(f'<div class="st3 tilt"><span class="n">{n}</span><h3>{t}</h3><p>{d}</p></div>' for n, t, d in steps)}</div>
-  <p class="center fine pay-line">{ic("cash")} Pay your way: Cash on Delivery · bKash (merchant {BKASH})</p>
-  <p class="center fine">{ic("exchange")} Wrong size? Easy exchange within 72 hours of delivery (delivery and return charges apply).</p>
-</div></section>
-<section class="sec" id="faq"><div class="wrap narrow"><div class="sec-head"><span class="eyebrow">FAQ</span><h2>Got Questions? We've Got Answers.</h2></div>{faq_block()}</div></section>
-<section class="cta-band"><div class="wrap"><h2>Ready for Healthy Growing Feet?</h2><p>Shop our European-standard ergonomic sneakers today.</p>
-  <div class="cta center"><a class="btn lg" href="#shop">Choose your pair</a><a class="btn lg wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{ic("whatsapp")} Ask on WhatsApp</a></div></div></section>
+    h += header()
+    h += f"""<a class="pv-hero" href="macaw.html"><img src="img/macaw-1.webp" alt="Babyglee Macaw Series sneaker" width="1200" height="900" fetchpriority="high"><div><span class="kick">Macaw Series · EU 26–30</span><h1>Little feet, big plans.</h1><p>A splash of colour for their next day out.</p><span class="btn">Shop Macaw · <span data-price="macaw-series">{fmt(PRODUCTS[0]["price"])}</span></span></div></a>
+<ul class="p-trust pv-pad"><li>{ic("cash")}<span><b>Cash on Delivery</b> across Bangladesh</span></li><li>{ic("truck")}<span>Delivered in <b>{DELIVERY}</b></span></li><li>{ic("exchange")}<span><b>72-hour exchange</b></span></li></ul>
+<section class="pv-sec" id="shop"><div class="pv-head"><h2>All styles</h2><button type="button" class="p-guide" data-open-size>Find their size</button></div><div class="grid" data-grid="all"></div>
+  <noscript><p class="empty-note">Please turn on JavaScript to choose your pairs, or order on WhatsApp.</p></noscript></section>
+{REVIEWS}{why_section()}
+{partners_block()}<section class="pv-sec" id="how"><div class="pv-head"><h2>How ordering works</h2></div>
+  <ol class="how">{"".join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in steps)}</ol>
+  <p class="fine">Pay your way: Cash on Delivery · bKash (merchant {BKASH}). Wrong size? Easy exchange within 72 hours of delivery (delivery and return charges apply).</p></section>
+<section class="pv-sec" id="faq"><div class="pv-head"><h2>Questions and answers</h2></div>{faq_block()}</section>
 """
-    h += footer(landing=True)
-    write("index.html", h)
+    write("index.html", h + footer(SHOT_SHEET))
+
+def page_product(name, p=None):
+    """Product page. Name, prices, sizes, stock and photos come from the product data; without p it is the page for products added later in Admin (product.html?p=<slug>)."""
+    slug, title = (p["slug"], p["name"]) if p else ("", "Kids' sneaker")
+    desc = f"Babyglee {title} kids' sneakers. Cash on Delivery across Bangladesh, delivered in {DELIVERY}, 72-hour easy exchange."
+    first = f'<img src="img/{p["img"]}.webp" alt="{title}" width="1200" height="900" fetchpriority="high">' if p else ""
+    h = head(f"{title} — Babyglee", desc, "product", img=f'img/{p["img"]}.webp' if p else "img/macaw-1.webp", extra="" if p else '<meta name="robots" content="noindex">', body_cls="has-bar")
+    h += header()
+    h += f"""<a class="pv-back" href="index.html#shop">‹ All styles</a><div class="pdp" id="pdp" data-slug="{slug}">
+  <section class="g" aria-label="Photos"><span class="g-tag" id="pTag" hidden></span><div class="g-track" id="gTrack" tabindex="0">{first}</div>
+    <button type="button" class="g-nav" id="gPrev" aria-label="Previous photo" hidden>{ic("chev")}</button><button type="button" class="g-nav" id="gNext" aria-label="Next photo">{ic("chev")}</button><div class="g-dots" id="gDots"></div></section>
+  <section class="info"><h1 id="pName">{title}</h1>
+    <div class="p-row"><b id="pPrice"></b><s id="pList" hidden></s><span id="pOff" hidden></span></div><p class="p-intl" id="pIntl" hidden></p>
+    <button type="button" class="p-pick" id="pick" aria-haspopup="dialog"><span id="pickT">Select size</span><span id="pickS"><span id="pRange"></span></span>{ic("chev")}</button>
+    <p class="p-msg" id="pMsg" role="status"></p>
+    <button type="button" class="p-guide" id="guide" data-open-size>Not sure? Find the right size</button>
+    <ul class="p-trust"><li>{ic("cash")}<span><b>Cash on Delivery</b>, pay when it arrives</span></li><li>{ic("truck")}<span>{DELIVERY} delivery: Inside Dhaka <b class="js-dhaka"></b>, Outside Dhaka <b class="js-outside"></b></span></li><li>{ic("exchange")}<span><b>72-hour exchange</b></span></li></ul>
+    <details><summary>How ordering works</summary><p>Choose a size and enter your delivery details. We call you to confirm the size and address before shipping. You pay the courier in taka when the parcel arrives.</p></details>
+    <details><summary>Exchange policy</summary><p>Exchange within 72 hours of receiving your shoes, for unworn items in the original packaging. Delivery and return charges apply unless the error is ours. <a href="shipping-returns.html">Full policy</a></p></details>
+  </section></div>
+<section class="sec" id="gone" hidden><div class="wrap narrow"><h1>This style is not available right now</h1><p>Please choose another style below, or message us on WhatsApp and we will help you choose.</p></div></section>
+{REVIEWS}<section class="pv-sec"><div class="pv-head"><h2>More styles</h2></div><div class="grid" data-grid="self"></div></section>
+<div class="pv-bar" id="buyBar"><div><button type="button" class="btn ghost" id="addBag">Add to bag</button><button type="button" class="btn" id="buyNow">Buy now</button></div></div>
+"""
+    sheets = f"""<div class="sheet-wrap" id="pickSheet" hidden><div class="sheet-scrim" data-close></div>
+  <section class="sheet pick-sheet" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><header><h3 id="pkTitle">Select size (EU)</h3>{sheet_close()}</header>
+    <div class="sheet-body"><div class="pk-grid" id="pkGrid"></div><button type="button" class="btn block ghost" id="pkFind" data-open-size>{ic("ruler")} Find the right size</button></div></section></div>
+<div class="sheet-wrap" id="addedPop" hidden><div class="sheet-scrim" data-close></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="apTitle"><header><h3 id="apTitle">Added to your bag</h3>{sheet_close()}</header>
+    <div class="sheet-body"><div class="av"><img id="apImg" src="img/logo.webp" alt=""><div><b id="apName"></b><span id="apMeta"></span></div></div>
+      <div class="ap-sum"><span id="apCount"></span><b id="apTotal"></b></div>
+      <div class="ap-btns"><button class="btn ghost" type="button" data-close>Keep looking</button><a class="btn" href="checkout.html">Checkout</a></div>
+      <small class="ap-note">Delivery charge is added at checkout. Pay on delivery.</small></div></section></div>
+"""
+    write(name, h + footer(sheets + SHOT_SHEET))
 
 def page_checkout():
     h = head("Checkout — Babyglee", "Checkout: delivering to Bangladesh, Cash on Delivery.", "checkout", extra='<meta name="robots" content="noindex">')
-    h += header("checkout")
+    h += header()
     h += f"""<section class="page-hero slim"><div class="wrap"><ol class="progress" aria-label="Progress"><li class="done">{ic("check")} Choose</li><li class="on">2 Checkout</li><li>3 Done</li></ol><h1>Checkout</h1><p>Delivering to Bangladesh · Pay in BDT on delivery</p></div></section>
 <section class="sec"><div class="wrap narrow-lg">
-  <div class="empty-state" id="coEmpty" hidden><span class="okc">{ic("bag")}</span><h3>Your cart is empty</h3><p>Choose your pairs first, then come back to check out.</p><a class="btn" href="index.html#shop">Choose your pair</a></div>
+  <div class="empty-state" id="coEmpty" hidden><span class="okc">{ic("bag")}</span><h3>Your bag is empty</h3><p>Choose your pairs first, then come back to check out.</p><a class="btn" href="index.html#shop">Choose your pair</a></div>
   <div class="co-grid" id="coGrid">
     <form id="coForm" class="co-form" novalidate>
       <h3 class="sum-t">Delivery details</h3>
@@ -464,7 +406,7 @@ def page_checkout():
 
 def page_thanks():
     h = head("Thank you — Babyglee", "Your Babyglee order has been placed.", "thanks", extra='<meta name="robots" content="noindex">')
-    h += header("thanks")
+    h += header()
     h += f"""<section class="sec"><div class="wrap narrow">
   <div class="done" id="done" hidden>
     <span class="okc">{ic("check")}</span><h1>Thank you! Your order is placed.</h1>
@@ -481,96 +423,6 @@ def page_thanks():
     h += footer()
     write("thank-you.html", h)
 
-# ---------- BG04 preview (preview/): a separate, unlisted product page + the shop's own checkout, for the owner to try on a phone ----------
-# No order, lead or tracking leaves these pages: preview/setup.js switches the endpoints off and assets/tracking.js is not loaded. The live pages do not link here.
-PV_PAGES = {"macaw-series": "macaw.html", "bounce-blue-beige": "blue-beige.html", "bounce-grey": "grey.html", "bounce-navy-brown": "navy.html", "bounce-black": "black.html", "bounce-sky-blue": "multi-color.html"}
-def pv_page(name, title, page, main, sheets="", scripts="", body_cls=""):
-    """Writes preview/<name>: own header and footer, shared style.css / main.js, live product data."""
-    def a(path): return "../" + asset(path)
-    def own(f): return f + "?v=" + hashlib.md5((OUT / "preview" / f).read_bytes()).hexdigest()[:8]
-    size_sheet = footer(True).split('<div class="sheet-wrap" id="cartSheet"')[0]
-    size_sheet = size_sheet[size_sheet.index('<div class="sheet-wrap" id="sizeModal"'):]
-    (OUT / "preview" / name).write_text(f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<title>{title} — Babyglee (preview)</title>
-<meta name="theme-color" content="#006a69">
-<link rel="icon" href="../img/favicon.ico" sizes="any">
-<link rel="stylesheet" href="{a('assets/style.css')}">
-<link rel="stylesheet" href="{own('style.css')}">
-<script src="../assets/config.js"></script>
-<script src="../assets/products.js"></script>
-<script src="../assets/reviews.js"></script>
-<script>window.BG04_PAGES = {json.dumps(PV_PAGES)};</script>
-<script src="{own('setup.js')}"></script>
-</head>
-<body data-page="{page}" class="{body_cls}">
-{SPRITE}
-<div class="pv-note">DESIGN PREVIEW · No real order is placed</div>
-<header class="pv-hdr"><a href="index.html" aria-label="Babyglee"><img src="../img/logo.webp" alt="Babyglee" width="117" height="87"></a>
-  <nav aria-label="Main"><a href="index.html#shop">Shop</a><button type="button" data-open-size>Size guide</button><a class="bag" href="checkout.html">Bag <i class="js-cart-count">0</i></a></nav></header>
-{main}
-<footer class="pv-ftr"><a href="../shipping-returns.html">Delivery &amp; exchanges</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a><br>Babyglee · Bangladesh</footer>
-{sheets}{size_sheet}<div class="toast" id="toast" role="status"></div>
-<script src="{own('shop.js')}"></script>
-{scripts}<script src="{a('assets/main.js')}"></script>
-</body>
-</html>
-""", encoding="utf-8")
-
-PV_REVIEWS = """<section class="pv-sec" id="pvReviews" hidden><div class="pv-head"><h2>What parents say</h2><span id="pvRvN"></span></div><div class="rvs" id="pvRvT" tabindex="0" aria-label="Customer reviews"></div></section>"""
-
-def pv_home():
-    main = f"""<main>
-  <a class="pv-hero" href="macaw.html"><img src="../img/macaw-1.webp" alt="Babyglee Macaw Series sneaker" width="1200" height="900"><div><span class="kick">Macaw Series · EU 26–30</span><h1>Little feet, big plans.</h1><p>A splash of colour for their next day out.</p><span class="btn">Shop Macaw · <span data-price="macaw-series"></span></span></div></a>
-  <ul class="p-trust pv-pad"><li>{ic("cash")}<span><b>Cash on Delivery</b> across Bangladesh</span></li><li>{ic("truck")}<span>Delivered in <b>{DELIVERY}</b></span></li><li>{ic("exchange")}<span><b>72-hour exchange</b></span></li></ul>
-  <section class="pv-sec" id="shop"><div class="pv-head"><h2>All styles</h2><button type="button" class="p-guide" data-open-size>Find their size</button></div><div class="grid" data-grid></div></section>
-  {PV_REVIEWS}
-</main>"""
-    pv_page("index.html", "Kids' sneakers", "home", main)
-
-def pv_product(name, p):
-    main = f"""<main><a class="pv-back" href="index.html#shop">‹ All styles</a><div class="pdp" id="pdp" data-slug="{p['slug']}">
-  <section class="g" aria-label="Photos"><span class="g-tag" id="pTag" hidden></span><div class="g-track" id="gTrack" tabindex="0"></div>
-    <button type="button" class="g-nav" id="gPrev" aria-label="Previous photo" hidden>{ic("chev")}</button><button type="button" class="g-nav" id="gNext" aria-label="Next photo">{ic("chev")}</button><div class="g-dots" id="gDots"></div></section>
-  <section class="info"><h1 id="pName">{p['name']}</h1>
-    <div class="p-row"><b id="pPrice"></b><s id="pList" hidden></s><span id="pOff" hidden></span></div>
-    <button type="button" class="p-pick" id="pick" aria-haspopup="dialog"><span id="pickT">Select size</span><span id="pickS"><span id="pRange"></span></span>{ic("chev")}</button>
-    <p class="p-msg" id="pMsg" role="status"></p>
-    <button type="button" class="p-guide" id="guide" data-open-size>Not sure? Find the right size</button>
-    <ul class="p-trust"><li>{ic("cash")}<span><b>Cash on Delivery</b>, pay when it arrives</span></li><li>{ic("truck")}<span>{DELIVERY} delivery: Inside Dhaka <b class="js-dhaka"></b>, Outside Dhaka <b class="js-outside"></b></span></li><li>{ic("exchange")}<span><b>72-hour exchange</b></span></li></ul>
-    <details><summary>How ordering works</summary><p>Choose a size and enter your delivery details. We call you to confirm the size and address before shipping. You pay the courier in taka when the parcel arrives.</p></details>
-    <details><summary>Exchange policy</summary><p>Exchange within 72 hours of receiving your shoes, for unworn items in the original packaging. Delivery and return charges apply unless the error is ours. <a href="../shipping-returns.html">Full policy</a></p></details>
-  </section></div>
-  {PV_REVIEWS}
-  <section class="pv-sec"><div class="pv-head"><h2>More styles</h2></div><div class="grid" data-grid="{p['slug']}"></div></section>
-  <section class="sec" id="gone" hidden><div class="wrap narrow"><h1>This style is not available right now</h1><p>Message us on WhatsApp and we will help you choose.</p></div></section></main>
-<div class="pv-bar" id="buyBar"><div><button type="button" class="btn ghost" id="addBag">Add to bag</button><button type="button" class="btn" id="buyNow">Buy now</button></div></div>"""
-    x = f'<button class="icon-btn" type="button" data-close aria-label="Close">{ic("close")}</button>'
-    sheets = f"""<div class="sheet-wrap" id="pvPick" hidden><div class="sheet-scrim" data-close></div>
-  <section class="sheet pick-sheet" role="dialog" aria-modal="true" aria-labelledby="pvPickT"><header><h3 id="pvPickT">Select size (EU)</h3>{x}</header>
-    <div class="sheet-body"><div class="pk-grid" id="pvGrid"></div><button type="button" class="btn block ghost" id="pvFind" data-open-size>{ic("ruler")} Find the right size</button></div></section></div>
-<div class="sheet-wrap" id="pvAdded" hidden><div class="sheet-scrim" data-close></div>
-  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="pvAddedT"><header><h3 id="pvAddedT">Added to your bag</h3>{x}</header>
-    <div class="sheet-body"><div class="av"><img id="avImg" src="../img/logo.webp" alt=""><div><b id="avName"></b><span id="avMeta"></span><span id="avCount"></span></div></div>
-      <div class="ap-btns"><button class="btn ghost" type="button" data-close>Keep looking</button><a class="btn" href="checkout.html">Checkout</a></div></div></section></div>
-"""
-    v = hashlib.md5((OUT / "preview" / "product.js").read_bytes()).hexdigest()[:8]
-    pv_page(name, p["name"], "product", main, sheets, f'<script src="product.js?v={v}"></script>\n', "has-bar")
-
-def page_preview():
-    pv_home()
-    for p in PRODUCTS:
-        pv_product(PV_PAGES[p["slug"]], p)
-    # checkout and thank-you: the body of the real pages, so the preview always has the shop's current checkout
-    for name, title, page in (("checkout.html", "Checkout", "checkout"), ("thank-you.html", "Thank you", "thanks")):
-        h = (OUT / name).read_text(encoding="utf-8")
-        body = h[h.index("<main>"):h.index("</main>") + 7]
-        pv_page(name, title, page, body)
-
 def write_data_files():
     data = {p["slug"]: {"title": f"Sneaker – {p['name']}", "name": p["name"], "img": f"img/{p['img']}.webp", "images": [f"img/{g}.webp" for g in p.get("gallery", [p["img"]])], "url": "#shop", "sku": p.get("sku", "BSTD-01-" + p["key"].upper()), "tag": p.get("tag", ""),
             "color": p["name"], "colorHex": p["color"], "price": p.get("price", PRICE), "listPrice": p.get("list", LIST), "priceUsd": p.get("usd", PRICE_INTL), "sizes": p.get("sizes", list(range(21, 37))), "out": [], "low": {}} for p in PRODUCTS}
@@ -581,5 +433,6 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     page_index(); page_checkout(); page_thanks(); page_shipping(); page_privacy(); page_terms()
     write_data_files()
-    page_preview()
+    for p in PRODUCTS: page_product(PAGES[p["slug"]], p)
+    page_product("product.html")
     print("built", len(list(OUT.glob("*.html"))), "pages")

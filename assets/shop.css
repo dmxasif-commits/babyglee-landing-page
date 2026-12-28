@@ -1,11 +1,10 @@
-/* BG04 preview: loaded after assets/style.css. Deep teal, ink and cream; system fonts. */
+/* Shop design: loaded after assets/style.css. Deep teal, ink and cream; system fonts. */
 :root{--teal:#006a69;--teal-d:#005857;--teal-dd:#004b4a;--teal-l:#e2f4ef;--teal-xl:#f2f7f5;--ink:#102e34;--line:#dfe6e4;--mut:#496066;--coral:#006a69;--cream:#ffedc7}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body *,body *::before,body *::after{font-family:inherit!important}
 body{background:#fff;color:var(--ink)}
 .btn,.btn:hover,.btn:active{box-shadow:none;transform:none;border-radius:15px;min-height:51px;font-weight:700}
 .btn.ghost{background:var(--teal-l);border-color:var(--teal-l);color:var(--ink);box-shadow:none}
-.pv-note{background:var(--ink);color:#fff;text-align:center;font-size:.78rem;font-weight:600;padding:6px 12px}
 .pv-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1050px;margin:auto;padding:4px 16px}
 .pv-hdr img{display:block;width:74px;height:auto}
 .pv-hdr nav{display:flex;align-items:center;gap:2px}
@@ -45,7 +44,6 @@ body{background:#fff;color:var(--ink)}
 .pv-bar{position:fixed;z-index:40;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 24px #0a32330e;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .pv-bar>div{display:flex;gap:10px;max-width:610px;margin:auto}
 .pv-bar .btn{flex:1.5;padding:12px 8px;font-size:1.02rem;white-space:nowrap}.pv-bar .btn.ghost{flex:1}
-.has-bar{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .av{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;margin-bottom:14px}.av img{width:84px;aspect-ratio:4/3;object-fit:cover;border-radius:12px}.av b,.av span{display:block}.av span{color:var(--mut)}
 .page-hero.slim{background:var(--teal-xl)}
 #pvGrid{grid-template-columns:repeat(5,1fr);gap:8px}
@@ -77,3 +75,12 @@ body{background:#fff;color:var(--ink)}
 /* on a computer the page is one phone-wide column, like the shop */
 @media(min-width:480px){.pv-bar{left:var(--edge);right:var(--edge)}}
 .g.light{background:var(--teal-xl)}.g.light .g-dots i{background:rgba(0,0,0,.28)}.g.light .g-dots i.on{background:var(--teal)}
+/* live shop: international price, footer, WhatsApp button, home sections */
+.p-intl{margin:-8px 0 14px;color:var(--mut);font-size:.9rem}.p-intl[hidden]{display:none}
+.rvs figure button{border:0;padding:0;background:none;cursor:pointer;display:block;width:100%}
+.ftr{background:var(--ink);margin-top:34px}.ftr-grid button{display:flex;border:0;background:none;color:inherit;font:inherit;font-size:.86rem;padding:3px 0;cursor:pointer}
+.ftr-grid a,.ftr-grid button{min-height:32px}
+.has-bar .ftr-bottom{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}.has-bar .fab-wa{bottom:calc(86px + env(safe-area-inset-bottom))}
+.how{list-style:none;counter-reset:h;margin:0 0 12px;padding:0;display:grid;gap:10px}.how li{counter-increment:h;display:grid;grid-template-columns:36px 1fr;column-gap:12px;align-items:center;padding:14px 16px;background:var(--teal-xl);border-radius:18px}
+.how li::before{content:counter(h);grid-row:1/3;width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:grid;place-items:center}.how span{color:var(--mut)}
+#why{margin-top:28px}

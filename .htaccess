@@ -6,6 +6,9 @@ RewriteEngine On
 RewriteRule ^assets/config\.js$ api/live.php?f=config [L,QSA]
 RewriteRule ^assets/products\.js$ api/live.php?f=products [L,QSA]
 RewriteRule ^assets/reviews\.js$ api/live.php?f=reviews [L,QSA]
+# The design preview became the shop itself: its old links open the same page of the live shop.
+RewriteRule ^preview/?$ / [R=302,L]
+RewriteRule ^preview/([a-z-]+\.html)$ /$1 [R=302,L]
 # Some programs ask for /favicon.ico directly (the pages link their icons themselves); it is the same file as img/favicon.ico.
 RewriteRule ^favicon\.ico$ img/favicon.ico [L]
 # Private files and folders.

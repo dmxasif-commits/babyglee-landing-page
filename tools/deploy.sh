@@ -53,7 +53,7 @@ cp -f "$SRC/.htaccess" "$DEST/.htaccess"
 if [ -n "$HT_BLOCK" ] && ! grep -q 'BEGIN cPanel-generated handler' "$DEST/.htaccess"; then printf '\n%s\n' "$HT_BLOCK" >> "$DEST/.htaccess"; fi
 
 # Folders. With rsync, files that were removed from the repository are removed here too (config.php is always kept).
-for d in assets img admin api preview; do
+for d in assets img admin api; do
   [ -d "$SRC/$d" ] || continue
   mkdir -p "$DEST/$d"
   if [ "$use_rsync" = 1 ]; then rsync -a --delete --exclude 'config.php' "$SRC/$d/" "$DEST/$d/"

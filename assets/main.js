@@ -6,109 +6,23 @@ const noop = () => {};
 const T = window.BGT || { ecom: noop, push: noop, item: () => null, sum: () => 0, pageData: noop, customerData: () => Promise.resolve({}), ids: () => ({}), eventId: () => String(Date.now()), attribution: () => ({}), uid: () => '' };
 const fmt = n => '৳' + Number(n).toLocaleString('en-US');
 const page = document.body.dataset.page;
-const toast = (() => { let t; return m => { const e = $('#toast'); if (!e) return; e.textContent = m; e.classList.add('on'); clearTimeout(t); t = setTimeout(() => e.classList.remove('on'), 2200); }; })();
-const PAGE_TYPES = { landing: 'landing', checkout: 'checkout', thanks: 'thank_you' };
+const PAGE_TYPES = { landing: 'landing', product: 'product', checkout: 'checkout', thanks: 'thank_you' };
 T.pageData(PAGE_TYPES[page] || 'info', 'landing');
 
 /* ---------- catalogue helpers (live data from the admin panel when the backend is on) ---------- */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const priceOf = s => (PR[s] && PR[s].price) || BG.PRICE;
 const listOf = s => (PR[s] && PR[s].listPrice) || BG.LIST_PRICE || priceOf(s);
-const usdOf = s => (PR[s] && PR[s].priceUsd != null) ? PR[s].priceUsd : BG.PRICE_USD;
 const sizesOf = s => (PR[s] && PR[s].sizes && PR[s].sizes.length) ? PR[s].sizes.map(Number) : null;
 const outOf = s => (PR[s] && PR[s].out) ? PR[s].out.map(Number) : [];
 const soldOut = s => { const a = sizesOf(s), o = outOf(s); return !!a && a.every(n => o.includes(n)); };
-function setPrice(box, slug) {
-  if (!box) return;
-  const p = slug ? priceOf(slug) : BG.PRICE, l = slug ? listOf(slug) : BG.LIST_PRICE, s = $('s', box), b = $('b', box);
-  if (b) b.textContent = fmt(p);
-  if (s) { s.textContent = fmt(l); s.hidden = !(l > p); }
-}
-/* Rebuilds the size chips from the product's own variations (admin panel); sold-out sizes are shown crossed out and cannot be chosen. */
-
-/* ---------- mobile menu ---------- */
-const burger = $('#burger'), nav = $('#nav');
-if (burger) {
-  const set = o => { nav.classList.toggle('open', o); document.body.classList.toggle('nav-open', o); burger.setAttribute('aria-expanded', o); };
-  burger.addEventListener('click', () => set(!nav.classList.contains('open')));
-  document.addEventListener('click', e => { if (nav.classList.contains('open') && !e.target.closest('#nav') && !e.target.closest('#burger')) set(false); });
-  $$('#nav a').forEach(a => a.addEventListener('click', () => set(false)));
-  document.addEventListener('keydown', e => e.key === 'Escape' && set(false));
-}
-
-/* ---------- ship-to selector ---------- */
-const shipBtn = $('#shipBtn'), shipMenu = $('#shipMenu');
-if (shipBtn) {
-  const setShip = o => { shipMenu.hidden = !o; shipBtn.setAttribute('aria-expanded', o); };
-  shipBtn.addEventListener('click', e => { e.stopPropagation(); setShip(shipMenu.hidden); });
-  document.addEventListener('click', e => { if (!shipMenu.hidden && !shipMenu.contains(e.target)) setShip(false); });
-  document.addEventListener('keydown', e => e.key === 'Escape' && setShip(false));
-}
-
-/* ---------- copy-link buttons (lp/index.html) ---------- */
-$$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-  const url = b.dataset.copy;
-  try { await navigator.clipboard.writeText(url); }
-  catch (e) { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (x) {} document.body.removeChild(ta); }
-  const old = b.textContent; b.textContent = 'Copied!'; toast('Link copied'); setTimeout(() => b.textContent = old, 1500);
-}));
-
-/* ---------- 3D tilt (pointer devices only) ---------- */
-if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-  $$('.tilt').forEach(el => {
-    el.addEventListener('pointermove', e => {
-      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      el.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateY(-4px)`;
-    });
-    el.addEventListener('pointerleave', () => el.style.transform = '');
-  });
-  const stage = $('#stage');
-  if (stage) {
-    const shoes = $$('.shoe', stage);
-    stage.addEventListener('pointermove', e => {
-      const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      shoes.forEach(s => { s.style.setProperty('--ry', x * 22 + 'deg'); s.style.setProperty('--rx', -y * 16 + 'deg'); s.style.setProperty('--z', (s.dataset.depth || 0) + 'px'); });
-    });
-    stage.addEventListener('pointerleave', () => shoes.forEach(s => { s.style.setProperty('--ry', '0deg'); s.style.setProperty('--rx', '0deg'); s.style.setProperty('--z', '0px'); }));
-  }
-}
-
-/* ---------- 3D showcase: five pairs on podiums; swipe, arrows, dots, slow auto-turn ---------- */
-(() => {
-  const ring = $('#scRing'); if (!ring) return;
-  const items = $$('.sc-item', ring), n = items.length, dots = $$('.sc-dot'), scene = $('#scScene');
-  let cur = 0, timer = null, sx = 0, dx = 0, drag = false, moved = false;
-  const wrapIdx = i => ((i % n) + n) % n;
-  const place = (shift = 0) => items.forEach((it, i) => {
-    let o = i - cur; if (o > n / 2) o -= n; if (o < -n / 2) o += n; o += shift;
-    const a = Math.abs(o), vis = a <= 2.2;
-    it.style.transform = `translateX(${o * 66}%) translateZ(${-a * 150}px) rotateY(${-o * 26}deg) scale(${Math.max(.5, 1 - a * .16)})`;
-    it.style.zIndex = String(10 - Math.round(a * 2)); it.style.opacity = vis ? String(Math.max(.25, 1 - a * .3)) : '0';
-    it.style.filter = a < .6 ? 'none' : `brightness(${1 - Math.min(a, 2) * .07}) saturate(.92)`; it.style.pointerEvents = vis ? 'auto' : 'none';
-    it.setAttribute('aria-hidden', a < .6 ? 'false' : 'true');
-  });
-  const show = i => { cur = wrapIdx(i); place(); dots.forEach((d, k) => d.classList.toggle('on', k === cur)); const it = items[cur]; $('#scName').textContent = it.dataset.name; $('#scSw').style.background = it.dataset.color; heroPrice(it.dataset.slug); };
-  /* the hero price box shows the price of the product on the front slide (no range) */
-  const heroPrice = slug => { if (!slug || !PR[slug]) return; const pt = $('.hero .price-tag'); if (pt) $('b', pt).textContent = fmt(priceOf(slug)); const un = $('.hero .usd-note'); if (un) { const u = usdOf(slug); un.hidden = !u; $('b', un).textContent = '€' + u; } };
-  const auto = () => { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) timer = setInterval(() => show(cur + 1), 4200); };
-  $('.sc-nav.prev').onclick = () => { show(cur - 1); auto(); }; $('.sc-nav.next').onclick = () => { show(cur + 1); auto(); };
-  dots.forEach(d => d.onclick = () => { show(+d.dataset.go); auto(); });
-  items.forEach((it, i) => it.addEventListener('click', () => { if (moved) return; if (i === cur) { const t = $('#shop'); if (t) t.scrollIntoView({ behavior: 'smooth' }); } else { show(i); auto(); } }));
-  scene.addEventListener('pointerdown', e => { drag = true; moved = false; sx = e.clientX; dx = 0; clearInterval(timer); });
-  scene.addEventListener('pointermove', e => { if (!drag) return; dx = e.clientX - sx; if (Math.abs(dx) > 6) { moved = true; ring.classList.add('drag'); place(dx / -(scene.clientWidth * .42)); } });
-  const end = () => { if (!drag) return; drag = false; ring.classList.remove('drag'); if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); else place(); auto(); setTimeout(() => { moved = false; }, 0); };
-  scene.addEventListener('pointerup', end); scene.addEventListener('pointercancel', end); scene.addEventListener('pointerleave', end);
-  show(0);
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting) auto(); else clearInterval(timer); }).observe(scene); else auto();
-})();
-
 /* ---------- scroll reveal ---------- */
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
   $$('.sec-head,.pcard,.feat,.checks li,.faq details,.cc').forEach(el => { el.classList.add('rv'); io.observe(el); });
 }
 
-/* ---------- size finder (home) ---------- */
+/* ---------- size finder ---------- */
 const CHART = [[21, 13.5, '12–18M'], [22, 14.0, '18–24M'], [23, 14.5, '2Y'], [24, 15.0, '2.5Y'], [25, 15.5, '3Y'], [26, 16.0, '3.5Y'], [27, 16.5, '4Y'], [28, 17.0, '4.5Y'],
   [29, 17.5, '5Y'], [30, 18.0, '5.5Y'], [31, 18.6, '6Y'], [32, 19.2, '6.5Y'], [33, 19.7, '7Y'], [34, 20.4, '8Y'], [35, 21.2, '9Y'], [36, 22.0, '10–12Y']];  // insole cm; insole = foot + 1 cm
 /* Size for a foot length: the smallest EU size whose insole is at least foot + 1 cm; one size up for wide feet or thick socks. */
@@ -145,7 +59,6 @@ function bindFinder(p, onChange) {
   inp.addEventListener('input', calc); wide.addEventListener('change', calc); calc();
   return calc;
 }
-bindFinder('fs');
 
 /* =====================================================================
    Bottom sheets (size guide + quick add): accessible, body-scroll locked
@@ -354,35 +267,20 @@ function watchShipping(form, fields, getItems, area) {
 }
 
 /* =====================================================================
-   LANDING PAGE: choose several colours and sizes, add to cart, one checkout
+   SHOP: product cards (home page and "More styles")
    ===================================================================== */
 const imgsOf = s => (PR[s] && PR[s].images && PR[s].images.length) ? PR[s].images : [PR[s].img];
-const BAG = '<svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>';
-const RULER = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 8v4M10 8v3M14 8v4M18 8v3"/></svg>';
-const CHEV = '<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg>';
-const cardHTML = (s, p) => {
-  const pr = priceOf(s), l = listOf(s), usd = usdOf(s), ims = imgsOf(s), all = sizesOf(s) || [], out = outOf(s), sold = soldOut(s), low = p.low || {};
-  /* the size chips stay in the card as hidden radio buttons (they hold the choice); the customer picks in a bottom sheet from the "Select size" button */
-  const chips = all.map(n => { const o = out.includes(n); return `<label class="szc${o ? ' out' : ''}${low[n] ? ' low' : ''}"><input type="radio" name="sz-${esc(s)}" value="${n}"${o ? ' disabled' : ''}><span>${n}</span></label>`; }).join('');
-  const gal = ims.length > 1;
-  const media = gal
-    ? `<div class="pc-gal"><div class="pc-track" tabindex="0" aria-label="Photos of ${esc(p.title)}">${ims.map((u, i) => `<div class="gs"><img class="pc-main" src="${esc(u)}" alt="${esc(p.title)}, photo ${i + 1}"${i ? ' loading="lazy"' : ''} draggable="false"></div>`).join('')}</div>
-      <button type="button" class="gal-nav prev" aria-label="Previous photo">${CHEV}</button><button type="button" class="gal-nav next" aria-label="Next photo">${CHEV}</button>
-      <div class="gal-dots">${ims.map((u, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>`
-    : `<img class="pc-main" src="${esc(ims[0])}" alt="${esc(p.title)}" loading="lazy">`;
-  return `<article class="pc${sold ? ' is-sold' : ''}${p.tag ? ' is-excl' : ''}" id="p-${esc(s)}" data-slug="${esc(s)}">
-  <div class="pc-img${p.tag ? ' has-tag' : ''}${gal ? ' gal' : ''}"><span class="sw" style="background:${esc(p.colorHex || '#24babc')}"></span>${p.tag ? `<span class="pc-tag">${esc(p.tag)}</span>` : ''}<span class="pc-in"></span>${media}</div>
-  <div class="pc-body"><div class="pc-head"><h3>${esc(p.title.replace(/^Babyglee\s+/, ''))}</h3>
-    <div class="pc-price">${l > pr ? `<s>${fmt(l)}</s> ` : ''}<b>${fmt(pr)}</b>${l > pr ? `<span class="off">Save ${Math.round((l - pr) / l * 100)}%</span>` : ''}</div></div>
-    ${usd ? `<p class="usd-line">€${usd} <span>international price</span></p>` : ''}
-    <fieldset class="pc-sizes"><legend class="sr">Choose size (EU)</legend><div class="szs" hidden>${chips}</div>
-      <button type="button" class="size-pick" data-pick aria-haspopup="dialog"><span class="sp-t">Select size</span><span class="sp-s">EU ${all.length ? all[0] + '–' + all[all.length - 1] : ''}</span>${CHEV}</button><small class="err"></small></fieldset>
-    <ul class="pc-trust">${BG.REVIEWS_LABEL ? `<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>${esc(BG.REVIEWS_LABEL)}</li>` : ''}<li><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Cash on Delivery</li><li class="dl"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>Delivery: Inside Dhaka ${fmt(BG.DELIVERY.dhaka)} / Outside Dhaka ${fmt(BG.DELIVERY.outside)}</li></ul>
-    <div class="pc-buy"><div class="qty"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><output>1</output><button type="button" data-q="1" aria-label="Increase quantity">+</button></div>
-      ${sold ? '<button class="btn" type="button" disabled>Sold out</button>' : `<button class="btn" type="button" data-add>${BAG} Add to cart</button>`}</div>
-    <p class="pc-msg" role="status"></p></div></article>`;
+/* The six styles have their own page (window.BG_PAGES, written by tools/build.py); a product added later in Admin uses product.html?p=<slug>. */
+const PAGES = window.BG_PAGES || {}, slugsAll = Object.keys(PR);
+const urlOf = (s, eu) => { const u = PAGES[s] || 'product.html?p=' + encodeURIComponent(s); return eu ? u + (u.includes('?') ? '&' : '?') + 'eu=' + eu : u; };
+const slugHere = page === 'product' ? ($('#pdp').dataset.slug || new URLSearchParams(location.search).get('p') || '') : '';
+const nameOf = s => PR[s].name || PR[s].title;
+const cardHTML = (s, eu) => {
+  const p = PR[s], z = sizesOf(s) || [], l = listOf(s), pr = priceOf(s);
+  return `<a class="card${imgsOf(s).length > 1 ? ' photo' : ''}" id="p-${esc(s)}" data-slug="${esc(s)}" href="${esc(urlOf(s, eu))}"><img src="${esc(imgsOf(s)[0])}" alt="${esc(nameOf(s))}" loading="lazy" width="400" height="300"><b>${esc(nameOf(s))}</b><span class="c-p">${fmt(pr)}${l > pr ? ` <s>${fmt(l)}</s>` : ''}</span><small>${soldOut(s) ? 'Sold out' : z.length ? 'EU ' + z[0] + '–' + z[z.length - 1] : ''}</small></a>`;
 };
-const stars = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+/* styles that have this size in stock (size finder on a product page) */
+const cardsFor = (eu, not) => slugsAll.filter(s => s !== not && (sizesOf(s) || []).includes(eu) && !outOf(s).includes(eu)).map(s => cardHTML(s, eu).replace(/ id="[^"]*"/, '')).join('');
 
 /* ---------- cart ---------- */
 const KEY = 'bg_cart';
@@ -402,22 +300,9 @@ const lineHTML = (i, edit) => {
 };
 
 let onCartChange = () => {};
-const cartSheet = $('#cartSheet');
-function drawCartSheet() {
-  if (!cartSheet) return;
-  const l = cart, n = count(), empty = !l.length;
-  $('#csLines').innerHTML = l.map(i => lineHTML(i, true)).join('');
-  $('#csEmpty').hidden = !empty; $('#csFoot').hidden = empty;
-  $('#csCount').textContent = n + (n === 1 ? ' pair' : ' pairs'); $('#csTotal').textContent = fmt(subtotal()); $('#csGo').textContent = 'Checkout — ' + fmt(subtotal());
-}
 function refresh() {
   const n = count();
   $$('.js-cart-count').forEach(c => { c.textContent = n; c.classList.toggle('on', n > 0); });
-  const bar = $('#cartBar');
-  if (bar) { bar.hidden = n === 0; $('#cbGo').textContent = 'Checkout · ' + fmt(subtotal()); document.body.classList.toggle('has-cartbar', n > 0); }
-  const cf = $('#cartFab'); if (cf) cf.hidden = n === 0;
-  drawCartSheet();
-  $$('.pc').forEach(c => { const q = cart.filter(i => i.slug === c.dataset.slug).reduce((a, i) => a + i.qty, 0), b = $('.pc-in', c); if (b) b.textContent = q ? q + ' in cart' : ''; });
   onCartChange();
 }
 function change(k, d) {
@@ -433,100 +318,128 @@ function removeLine(k) {
   cart = cart.filter(x => x !== i); persist(); refresh();
 }
 /* Adds pairs (at most 10 of one size). Returns how many were really added; the event reports only those. */
-function addToCart(slug, size, qty) {
+function addToCart(slug, size, qty, extra) {
   const k = slug + '|' + size, ex = cart.find(i => i.k === k), before = ex ? ex.qty : 0, added = Math.min(10, before + qty) - before;
   if (added <= 0) return 0;
   if (ex) ex.qty = before + added; else cart.push({ k, slug, size, qty: added });
   persist(); refresh();
-  T.ecom('add_to_cart', { value: priceOf(slug) * added, items: [T.item(slug, { size, qty: added })] });
+  T.ecom('add_to_cart', { value: priceOf(slug) * added, items: [T.item(slug, { size, qty: added })] }, extra);
   return added;
 }
 
 
-/* "Added to your cart" pop-up: what was added, cart total, keep shopping or check out */
-function showAdded(slug, size, added) {
-  const pop = $('#addedPop'); if (!pop) return;
-  const p = PR[slug]; if (!p) return;
-  const img = $('#apImg'); img.src = imgsOf(slug)[0]; img.alt = p.title;
-  $('#apName').textContent = String(p.title).replace(/^Babyglee\s+/, '');
-  $('#apMeta').textContent = `EU ${size} × ${added} · ${fmt(priceOf(slug) * added)}`;
-  const n = count(); $('#apCount').textContent = `Your cart: ${n} ${n === 1 ? 'pair' : 'pairs'}`; $('#apTotal').textContent = fmt(subtotal());
-  $('#apGo').textContent = 'Checkout · ' + fmt(subtotal());
-  openSheet(pop);
+/* ---------- product grids ---------- */
+$$('[data-grid]').forEach(g => {
+  const not = g.dataset.grid === 'self' ? slugHere : '', list = slugsAll.filter(s => s !== not);
+  const listId = not ? 'related' : 'landing', listName = not ? 'More styles' : 'Shop - all styles';
+  g.innerHTML = list.length ? list.map(s => cardHTML(s)).join('') : '<p class="empty-note">No products are available right now. Please check back soon.</p>';
+  g.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) T.ecom('select_item', { item_list_id: listId, item_list_name: listName, items: [T.item(c.dataset.slug, { index: list.indexOf(c.dataset.slug), listId, listName })] }); });
+  const send = () => T.ecom('view_item_list', { item_list_id: listId, item_list_name: listName, items: list.map((s, n) => T.item(s, { index: n, listId, listName })) });
+  const first = g.firstElementChild;
+  if (!list.length) return;
+  if ('IntersectionObserver' in window) { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { send(); o.disconnect(); } }, { threshold: 0.1 }); o.observe(first); } else send();
+});
+$$('[data-price]').forEach(e => { if (PR[e.dataset.price]) e.textContent = fmt(priceOf(e.dataset.price)); });
+$$('.js-dhaka').forEach(e => { e.textContent = fmt(BG.DELIVERY.dhaka); }); $$('.js-outside').forEach(e => { e.textContent = fmt(BG.DELIVERY.outside); });
+
+/* ---------- reviews: real customer reviews added in Admin > Reviews (text or screenshot); hidden when there are none ---------- */
+if ($('#reviews') && RV.length) {
+  $('#rvN').textContent = BG.REVIEWS_LABEL || ''; $('#rvN').hidden = !BG.REVIEWS_LABEL;
+  $('#rvTrack').innerHTML = RV.map(r => `<figure>${+r.rating > 0 ? `<span class="stars" aria-label="${+r.rating} out of 5">${'★'.repeat(+r.rating)}</span>` : ''}${r.img ? `<button type="button" data-shot="${esc(r.img)}" aria-label="Open review screenshot"><img src="${esc(r.img)}" alt="Review by ${esc(r.name)}" loading="lazy"></button>` : ''}${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name)}${r.city ? ', ' + esc(r.city) : ''}</figcaption></figure>`).join('');
+  $('#rvTrack').addEventListener('click', e => { const b = e.target.closest('[data-shot]'); if (!b) return; $('#shotImg').src = b.dataset.shot; openSheet($('#shotBox')); });
+  $('#reviews').hidden = false;
 }
 
+/* =====================================================================
+   HOME (page 1)
+   ===================================================================== */
 if (page === 'landing') {
-  /* hero price follows the admin catalogue */
-  const slugsAll = Object.keys(PR);
-  const grid = $('#grid'), slugs = slugsAll, listId = 'landing', listName = 'Landing - Bounce series';
-  grid.innerHTML = slugs.length ? slugs.map(s => cardHTML(s, PR[s])).join('') : '<p class="empty-note">No products are available right now. Please check back soon.</p>';
-  const touched = new Set();
-  const touch = c => { const s = c.dataset.slug; if (touched.has(s)) return; touched.add(s); T.ecom('select_item', { item_list_id: listId, item_list_name: listName, items: [T.item(s, { index: slugs.indexOf(s), listId, listName })] }); };
-  grid.addEventListener('click', e => {
-    const c = e.target.closest('.pc'); if (!c) return; const s = c.dataset.slug;
-    const gn = e.target.closest('.gal-nav'); if (gn) { const tr = $('.pc-track', c); tr.scrollBy({ left: (gn.classList.contains('next') ? 1 : -1) * tr.clientWidth, behavior: 'smooth' }); touch(c); return; }
-    if (e.target.closest('[data-pick]')) { openPick(c); touch(c); return; }
-    const q = e.target.closest('[data-q]'); if (q) { const o = $('.qty output', c); o.textContent = Math.max(1, Math.min(10, +o.textContent + +q.dataset.q)); touch(c); return; }
-    if (!e.target.closest('[data-add]')) return;
-    const r = $('input:checked', c);
-    if (!r) { $('.err', c).textContent = 'Please select a size'; openPick(c); return; }
-    const o = $('.qty output', c), n = +o.textContent, size = +r.value;
-    const added = addToCart(s, size, n); touch(c);
-    if (!added) { $('.pc-msg', c).innerHTML = `You already have the maximum of 10 pairs in EU ${size}. <a href="checkout.html">Checkout</a> or pick another size.`; return; }
-    o.textContent = '1'; r.checked = false; markPick(c);
-    const btn = $('[data-add]', c); btn.classList.add('added'); btn.innerHTML = 'Added ✓'; setTimeout(() => { btn.classList.remove('added'); btn.innerHTML = BAG + ' Add to cart'; }, 1400);
-    $('.pc-msg', c).innerHTML = `EU ${size} × ${added} added${added < n ? ' (maximum 10 per size)' : ''}. <a href="checkout.html">Checkout</a> or pick another size or colour.`;
-    showAdded(s, size, added);
-  });
-  grid.addEventListener('change', e => { if (!e.target.matches('input[type=radio]')) return; const c = e.target.closest('.pc'); $('.err', c).textContent = ''; touch(c); T.push({ event: 'select_size', item_id: PR[c.dataset.slug].sku, size: 'EU ' + e.target.value }); });
-
-  /* ---------- size picker: the card shows one "Select size" button; the sizes open in a bottom sheet ---------- */
-  const pickSheet = $('#pickSheet'); let pickCard = null;
-  function markPick(c) {
-    const r = $('input:checked', c), b = $('.size-pick', c); if (!b) return;
-    const v = $$('input', c).map(x => +x.value);
-    b.classList.toggle('has', !!r);
-    $('.sp-t', b).textContent = r ? 'Size: EU ' + r.value : 'Select size';
-    $('.sp-s', b).textContent = r ? 'Change' : (v.length ? 'EU ' + v[0] + '–' + v[v.length - 1] : '');
-  }
-  function pickSize(c, eu) { const r = $(`input[value="${eu}"]`, c); if (r && !r.disabled) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); markPick(c); } }
-  function openPick(c) {
-    if (!pickSheet) return; pickCard = c;
-    $('#pkName').textContent = $('h3', c).textContent;
-    const cur = $('input:checked', c);
-    $('#pkGrid').innerHTML = $$('.szc', c).map(l => { const r = $('input', l), n = r.value, o = r.disabled, lw = l.classList.contains('low'); return `<button type="button" class="pk-chip${o ? ' out' : ''}${lw ? ' low' : ''}${cur && cur.value === n ? ' on' : ''}" data-eu="${n}"${o ? ' disabled' : ''}>${n}${o ? '<small>sold out</small>' : ''}</button>`; }).join('');
-    const fb = $('[data-open-size]', pickSheet); fb.sizeTarget = eu => { pickSize(c, eu); closeSheet(pickSheet); };
-    openSheet(pickSheet);
-  }
-  if (pickSheet) pickSheet.addEventListener('click', e => { const b = e.target.closest('.pk-chip'); if (!b || b.disabled || !pickCard) return; pickSize(pickCard, b.dataset.eu); closeSheet(pickSheet); });
-  /* photo slider: swipe or arrows; the dots and the arrows follow the position */
-  $$('.pc-track', grid).forEach(tr => {
-    const c = tr.closest('.pc'), dots = $$('.gal-dots i', c), pv = $('.gal-nav.prev', c), nx = $('.gal-nav.next', c);
-    const sync = () => { const i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); pv.classList.toggle('off', i <= 0); nx.classList.toggle('off', i >= dots.length - 1); };
-    tr.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true }); sync();
-  });
-  const sendList = () => T.ecom('view_item_list', { item_list_id: listId, item_list_name: listName, items: slugs.map((s, n) => T.item(s, { index: n, listId, listName })) });
-  /* the list counts as seen when its first product card shows (the whole grid is taller than a small phone screen, so it can never be 15% visible there) */
-  const firstCard = grid.firstElementChild;
-  if ('IntersectionObserver' in window && firstCard) { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { sendList(); o.disconnect(); } }, { threshold: 0.1 }); o.observe(firstCard); } else sendList();
-  T.ecom('view_item', { value: priceOf(slugs[0] || ''), items: slugs.length ? [T.item(slugs[0])] : [] }, { page_type: 'landing', note: 'landing_view' });
-
-  /* inside-every-Bounce hotspots: tap a number or a row to highlight both */
+  /* old links and ads: #p-<slug> pointed to a card of the previous one-page shop; it now opens that product (UTMs are kept) */
+  const m = /^#p-(.+)$/.exec(location.hash);
+  if (m && PR[m[1]]) { const u = urlOf(m[1]), q = location.search.slice(1); location.replace(q ? u + (u.includes('?') ? '&' : '?') + q : u); }
+  if (location.hash === '#size') openSheet(sizeModal);
   const hl = i => $$('.hs,.anat-list li').forEach(x => x.classList.toggle('on', x.dataset.i === String(i)));
   $$('.hs,.anat-list li').forEach(x => { x.addEventListener('click', () => hl(x.dataset.i)); x.addEventListener('mouseenter', () => hl(x.dataset.i)); });
-
-  /* reviews: real customer reviews added in the admin panel (text or screenshot); the section stays hidden when there are none */
-  if (RV.length) {
-    /* a review without a star rating (rating 0, for example a quote copied from the Facebook page) shows no stars and is left out of the average: nothing is made up */
-    const rated = RV.filter(r => +r.rating > 0), avg = rated.length ? rated.reduce((a, r) => a + +r.rating, 0) / rated.length : 0, starsOf = r => +r.rating > 0 ? `<span class="stars">${stars(+r.rating)}</span>` : '';
-    $('#reviews').hidden = false; const nv = $('#navReviews'); if (nv) nv.hidden = false;
-    $('#rvSum').innerHTML = rated.length ? `<span class="stars">${stars(Math.round(avg))}</span> <b>${avg.toFixed(1)}</b> out of 5 from ${rated.length} review${rated.length > 1 ? 's' : ''}` : `${RV.length} review${RV.length > 1 ? 's' : ''} from our customers`;
-    $('#rvTrack').innerHTML = RV.map(r => r.img
-      ? `<figure class="rvc shot"><button type="button" data-shot="${esc(r.img)}" aria-label="Open review screenshot"><img src="${esc(r.img)}" alt="Review by ${esc(r.name)}" loading="lazy"></button><figcaption><b>${esc(r.name)}</b>${r.city ? ' · ' + esc(r.city) : ''}${starsOf(r)}${r.text ? `<p>${esc(r.text)}</p>` : ''}</figcaption></figure>`
-      : `<figure class="rvc">${starsOf(r)}<p>“${esc(r.text)}”</p><figcaption><b>${esc(r.name)}</b>${r.city ? ' · ' + esc(r.city) : ''}</figcaption></figure>`).join('');
-    $('#rvTrack').addEventListener('click', e => { const b = e.target.closest('[data-shot]'); if (!b) return; $('#shotImg').src = b.dataset.shot; lastFocus = b; openSheet($('#shotBox')); });
-  }
 }
+
+/* =====================================================================
+   PRODUCT PAGE: photos, size, Add to bag / Buy now
+   ===================================================================== */
+if (page === 'product' && !PR[slugHere]) { $('#pdp').hidden = true; $('#buyBar').hidden = true; $('#gone').hidden = false; document.body.classList.remove('has-bar'); }
+if (page === 'product' && PR[slugHere]) {
+  const slug = slugHere, p = PR[slug], sizes = sizesOf(slug) || [], out = outOf(slug), low = p.low || {}, sold = soldOut(slug) || !sizes.length, ims = imgsOf(slug), MAX = 10, name = nameOf(slug);
+  let size = 0, want = '';
+  if (!PAGES[slug]) document.title = name + ' — Babyglee';
+  $('#pName').textContent = name; $('#pPrice').textContent = fmt(priceOf(slug));
+  if (listOf(slug) > priceOf(slug)) { $('#pList').textContent = fmt(listOf(slug)); $('#pList').hidden = false; $('#pOff').textContent = 'Save ' + Math.round((listOf(slug) - priceOf(slug)) / listOf(slug) * 100) + '%'; $('#pOff').hidden = false; }
+  if (p.priceUsd) { $('#pIntl').textContent = '€' + p.priceUsd + ' international price'; $('#pIntl').hidden = false; }
+  $('#pTag').textContent = p.tag || ''; $('#pTag').hidden = !p.tag;
+  $('#pRange').textContent = sizes.length ? 'EU ' + sizes[0] + '–' + sizes[sizes.length - 1] : '';
+  $('#buyNow').textContent = sold ? 'Sold out' : 'Buy now · ' + fmt(priceOf(slug));
+  if (sold) $('#buyNow').disabled = $('#addBag').disabled = $('#pick').disabled = true;
+
+  /* photos: swipe, arrows, dots */
+  const track = $('#gTrack'), dots = $('#gDots');
+  track.innerHTML = '';
+  ims.forEach((u, i) => { const im = new Image(); im.alt = name + ', photo ' + (i + 1); im.draggable = false; im.width = 1200; im.height = 900; if (i) im.loading = 'lazy'; im.src = u; track.append(im); dots.append(document.createElement('i')); });
+  const sync = () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i)); $('#gPrev').hidden = i <= 0; $('#gNext').hidden = i >= ims.length - 1; };
+  const step = d => track.scrollBy({ left: d * track.clientWidth, behavior: 'smooth' });
+  $('#gPrev').onclick = () => step(-1); $('#gNext').onclick = () => step(1);
+  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true }); sync(); dots.hidden = ims.length < 2;
+  if (ims.length < 2) $('.g').classList.add('solo'); else if (slug !== 'macaw-series') $('.g').classList.add('light');   // one photo = usually a cut-out: show it whole
+
+  /* size */
+  const pick = $('#pickSheet'), added = $('#addedPop');
+  $('#pkGrid').innerHTML = sizes.map(n => { const o = out.includes(n); return `<button type="button" class="pk-chip${low[n] ? ' low' : ''}${o ? ' out' : ''}" data-eu="${n}"${o ? ' disabled' : ''}>${n}${o ? '<small>sold out</small>' : ''}</button>`; }).join('');
+  const openPick = w => { want = w; openSheet(pick); };
+  const choose = eu => {
+    if (!sizes.includes(eu) || out.includes(eu)) { $('#pMsg').textContent = `EU ${eu} is not available in this style. Message us on WhatsApp and we will help.`; return; }
+    if (size !== eu) T.push({ event: 'select_size', item_id: p.sku, size: 'EU ' + eu });
+    size = eu; $('#pMsg').textContent = '';
+    $('#pickT').textContent = 'Size: EU ' + eu; $('#pickS').textContent = 'Change'; $('#pick').classList.add('has');
+    $$('.pk-chip', pick).forEach(b => b.classList.toggle('on', +b.dataset.eu === eu));
+    const w = want; want = ''; closeSheet(pick);
+    if (w) act(w);   // the customer already tapped "Buy now" or "Add to bag": carry on without a second tap
+  };
+  $('#pick').onclick = () => openPick('');
+  $('#pkGrid').addEventListener('click', e => { const b = e.target.closest('.pk-chip'); if (b && !b.disabled) choose(+b.dataset.eu); });
+  $$('[data-open-size]').forEach(b => { b.sizeTarget = choose; });
+  /* size finder: only a size this style has can be selected; otherwise the styles that do have it are offered */
+  const inp = $('#szCm'), wide = $('#szWide'), use = $('#szUse'), alt = document.createElement('div'); alt.className = 'sz-alt'; alt.hidden = true; use.after(alt);
+  $$('#sizeModal tr[data-eu]').forEach(r => { if (!sizes.includes(+r.dataset.eu)) r.classList.add('na'); });
+  const fit = () => {
+    const m = /\d+/.exec($('#szOut').textContent), eu = m ? +m[0] : 0, ok = sizes.includes(eu) && !out.includes(eu);
+    alt.hidden = !eu || ok; if (!eu || ok) return;
+    use.hidden = true;
+    const cards = cardsFor(eu, slug), t = document.createElement('p');
+    t.textContent = (sizes.includes(eu) ? `EU ${eu} is sold out in ${name}.` : `${name} does not come in EU ${eu}.`) + (cards ? ` These styles have EU ${eu}:` : ' Message us on WhatsApp and we will help.');
+    alt.innerHTML = cards ? `<div class="grid">${cards}</div>` : ''; alt.prepend(t);
+  };
+  const later = () => setTimeout(fit, 0);
+  inp.addEventListener('input', later); wide.addEventListener('change', later);
+  document.addEventListener('click', e => { if (e.target.closest('[data-open-size]')) later(); });
+  $('#pkFind').addEventListener('click', () => { const w = want; closeSheet(pick); want = w; });
+  $('#guide').addEventListener('click', () => { want = ''; });
+
+  /* buy */
+  const act = kind => {
+    if (!size) return openPick(kind);
+    if (kind === 'buy') {   // coming back from checkout and tapping "Buy now" again must not double the order
+      if (!cart.some(i => i.slug === slug && +i.size === size)) addToCart(slug, size, 1, { buy_now: true });
+      location.href = 'checkout.html'; return;
+    }
+    if (!addToCart(slug, size, 1)) { $('#pMsg').textContent = `You already have the maximum of ${MAX} pairs in EU ${size}.`; return; }
+    const n = count();
+    $('#apImg').src = ims[0]; $('#apName').textContent = name; $('#apMeta').textContent = `EU ${size} · ${fmt(priceOf(slug))}`;
+    $('#apCount').textContent = `Your bag: ${n} ${n === 1 ? 'pair' : 'pairs'}`; $('#apTotal').textContent = fmt(subtotal());
+    openSheet(added);
+  };
+  $('#buyNow').onclick = () => act('buy'); $('#addBag').onclick = () => act('add');
+  T.ecom('view_item', { value: priceOf(slug), items: [T.item(slug)] }, { page_type: 'product' });
+  const asked = +new URLSearchParams(location.search).get('eu'); if (asked && sizes.includes(asked) && !out.includes(asked)) choose(asked);
+}
+/* back button: the page may come from the browser's memory with an old bag */
+addEventListener('pageshow', e => { if (e.persisted) { cart = loadCart(); refresh(); } });
 
 /* =====================================================================
    CHECKOUT (page 2): everything in the cart, one set of details, Cash on Delivery
@@ -543,7 +456,6 @@ if (page === 'checkout') {
   };
   onCartChange = draw; form.addEventListener('change', draw); draw();
   $('#coLines').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const k = b.closest('.cl').dataset.k, a = b.dataset.act; a === 'inc' ? change(k, 1) : a === 'dec' ? change(k, -1) : removeLine(k); });
-  if (matchMedia('(max-width:980px)').matches) $('#sumD').open = false;
   if (cart.length) {
     T.ecom('view_cart', { value: subtotal(), items: itemsOf(cart) });
     /* begin_checkout fires when the page opens, before the customer has typed anything, so it carries user_data only when this visitor's details are already known (an order placed earlier in this tab); the later steps (add_shipping_info, add_payment_info) and the purchase always carry it. */
@@ -598,19 +510,12 @@ if (page === 'thanks') {
   }
 }
 
-/* floating WhatsApp stays out of the way while the hero buttons are on screen (it covered "Find my kid's size" on short phones) */
-const heroCta = $('.hero .cta');
-if (heroCta && 'IntersectionObserver' in window) new IntersectionObserver(es => document.body.classList.toggle('cta-vis', es[0].isIntersecting), { threshold: 0.01 }).observe(heroCta);
+/* on a product page the floating WhatsApp button stays away while the size button is on screen (it covered it on small phones) */
+if (page === 'product' && 'IntersectionObserver' in window) new IntersectionObserver(es => document.body.classList.toggle('cta-vis', es[0].isIntersecting), { threshold: 0.01 }).observe($('#pick'));
 
 /* floating WhatsApp: pre-filled with what the visitor is looking at */
 const wa = $('#waFab');
 if (wa) wa.href = `https://wa.me/${BG.WHATSAPP}?text=` + encodeURIComponent('Hi Babyglee, I need help with: ' + document.title.replace(/\s*[—|-]\s*Babyglee.*$/, ''));
 document.addEventListener('click', e => { const a = e.target.closest('a[href*="wa.me"]'); if (a) T.push({ event: 'whatsapp_click', event_id: T.eventId('whatsapp'), event_source_url: location.href, external_id: T.ids().external_id, fbp: T.ids().fbp, fbc: T.ids().fbc, page_type: PAGE_TYPES[page] || 'info', link_location: a.id === 'waFab' ? 'floating_button' : 'page_link' }); });
 refresh();
-/* ---------- cart sheet (floating cart button + header bag) ---------- */
-if (cartSheet) {
-  const openCart = () => { drawCartSheet(); openSheet(cartSheet); if (cart.length) T.ecom('view_cart', { value: subtotal(), items: itemsOf(cart) }); };
-  document.addEventListener('click', e => { if (e.target.closest('#cartFab') || e.target.closest('a.cart-btn')) { e.preventDefault(); openCart(); } });
-  $('#csLines').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const k = b.closest('.cl').dataset.k, a = b.dataset.act; a === 'inc' ? change(k, 1) : a === 'dec' ? change(k, -1) : removeLine(k); });
-}
 })();
