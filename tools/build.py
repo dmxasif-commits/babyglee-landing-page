@@ -481,6 +481,77 @@ def page_thanks():
     h += footer()
     write("thank-you.html", h)
 
+# ---------- BG04 preview (preview/): a separate, unlisted product page + the shop's own checkout, for the owner to try on a phone ----------
+# No order, lead or tracking leaves these pages: preview/setup.js switches the endpoints off and assets/tracking.js is not loaded. The live pages do not link here.
+def pv_page(name, title, page, main, sheets="", scripts="", body_cls=""):
+    """Writes preview/<name>: own header and footer, shared style.css / main.js, live product data."""
+    def a(path): return "../" + asset(path)
+    def own(f): return f + "?v=" + hashlib.md5((OUT / "preview" / f).read_bytes()).hexdigest()[:8]
+    size_sheet = footer(True).split('<div class="sheet-wrap" id="cartSheet"')[0]
+    size_sheet = size_sheet[size_sheet.index('<div class="sheet-wrap" id="sizeModal"'):]
+    (OUT / "preview" / name).write_text(f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>{title} — Babyglee (preview)</title>
+<meta name="theme-color" content="#006a69">
+<link rel="icon" href="../img/favicon.ico" sizes="any">
+<link rel="stylesheet" href="{a('assets/style.css')}">
+<link rel="stylesheet" href="{own('style.css')}">
+<script src="../assets/config.js"></script>
+<script src="../assets/products.js"></script>
+<script src="{own('setup.js')}"></script>
+</head>
+<body data-page="{page}" class="{body_cls}">
+{SPRITE}
+<div class="pv-note">DESIGN PREVIEW · No real order is placed</div>
+<header class="pv-hdr"><a href="index.html" aria-label="Babyglee"><img src="../img/logo.webp" alt="Babyglee" width="117" height="87"></a>
+  <nav aria-label="Main"><button type="button" data-open-size>Size guide</button><a class="bag" href="checkout.html">Bag <i class="js-cart-count">0</i></a></nav></header>
+{main}
+<footer class="pv-ftr"><a href="../shipping-returns.html">Delivery &amp; exchanges</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a><br>Babyglee · Bangladesh</footer>
+{sheets}{size_sheet}<div class="toast" id="toast" role="status"></div>
+{scripts}<script src="{a('assets/main.js')}"></script>
+</body>
+</html>
+""", encoding="utf-8")
+
+def pv_product(name, p):
+    main = f"""<main><div class="pdp" id="pdp" data-slug="{p['slug']}">
+  <section class="g" aria-label="Photos"><span class="g-tag" id="pTag" hidden></span><div class="g-track" id="gTrack" tabindex="0"></div>
+    <button type="button" class="g-nav" id="gPrev" aria-label="Previous photo" hidden>{ic("chev")}</button><button type="button" class="g-nav" id="gNext" aria-label="Next photo">{ic("chev")}</button><div class="g-dots" id="gDots"></div></section>
+  <section class="info"><h1 id="pName">{p['name']}</h1>
+    <div class="p-row"><b id="pPrice"></b><s id="pList" hidden></s><span id="pOff" hidden></span></div>
+    <button type="button" class="p-pick" id="pick" aria-haspopup="dialog"><span id="pickT">Select size</span><span id="pickS"><span id="pRange"></span></span>{ic("chev")}</button>
+    <p class="p-msg" id="pMsg" role="status"></p>
+    <button type="button" class="p-guide" id="guide" data-open-size>Not sure? Find the right size</button>
+    <ul class="p-trust"><li>{ic("cash")}<span><b>Cash on Delivery</b>, pay when it arrives</span></li><li>{ic("truck")}<span>{DELIVERY} delivery: Inside Dhaka <b class="js-dhaka"></b>, Outside Dhaka <b class="js-outside"></b></span></li><li>{ic("exchange")}<span><b>72-hour exchange</b></span></li></ul>
+    <details><summary>How ordering works</summary><p>Choose a size and enter your delivery details. We call you to confirm the size and address before shipping. You pay the courier in taka when the parcel arrives.</p></details>
+    <details><summary>Exchange policy</summary><p>Exchange within 72 hours of receiving your shoes, for unworn items in the original packaging. Delivery and return charges apply unless the error is ours. <a href="../shipping-returns.html">Full policy</a></p></details>
+  </section></div>
+  <section class="sec" id="gone" hidden><div class="wrap narrow"><h1>This style is not available right now</h1><p>Message us on WhatsApp and we will help you choose.</p></div></section></main>
+<div class="pv-bar" id="buyBar"><div><button type="button" class="btn ghost" id="addBag">Add to bag</button><button type="button" class="btn" id="buyNow">Buy now</button></div></div>"""
+    x = f'<button class="icon-btn" type="button" data-close aria-label="Close">{ic("close")}</button>'
+    sheets = f"""<div class="sheet-wrap" id="pvPick" hidden><div class="sheet-scrim" data-close></div>
+  <section class="sheet pick-sheet" role="dialog" aria-modal="true" aria-labelledby="pvPickT"><header><h3 id="pvPickT">Select size (EU)</h3>{x}</header>
+    <div class="sheet-body"><div class="pk-grid" id="pvGrid"></div><button type="button" class="btn block ghost" id="pvFind" data-open-size>{ic("ruler")} Find the right size</button></div></section></div>
+<div class="sheet-wrap" id="pvAdded" hidden><div class="sheet-scrim" data-close></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="pvAddedT"><header><h3 id="pvAddedT">Added to your bag</h3>{x}</header>
+    <div class="sheet-body"><div class="av"><img id="avImg" src="../img/logo.webp" alt=""><div><b id="avName"></b><span id="avMeta"></span><span id="avCount"></span></div></div>
+      <div class="ap-btns"><button class="btn ghost" type="button" data-close>Keep looking</button><a class="btn" href="checkout.html">Checkout</a></div></div></section></div>
+"""
+    v = hashlib.md5((OUT / "preview" / "product.js").read_bytes()).hexdigest()[:8]
+    pv_page(name, p["name"], "product", main, sheets, f'<script src="product.js?v={v}"></script>\n', "has-bar")
+
+def page_preview():
+    pv_product("index.html", next(p for p in PRODUCTS if p["key"] == "macaw"))
+    # checkout and thank-you: the body of the real pages, so the preview always has the shop's current checkout
+    for name, title, page in (("checkout.html", "Checkout", "checkout"), ("thank-you.html", "Thank you", "thanks")):
+        h = (OUT / name).read_text(encoding="utf-8")
+        body = h[h.index("<main>"):h.index("</main>") + 7].replace("index.html#shop", "index.html")
+        pv_page(name, title, page, body)
+
 def write_data_files():
     data = {p["slug"]: {"title": f"Sneaker – {p['name']}", "name": p["name"], "img": f"img/{p['img']}.webp", "images": [f"img/{g}.webp" for g in p.get("gallery", [p["img"]])], "url": "#shop", "sku": p.get("sku", "BSTD-01-" + p["key"].upper()), "tag": p.get("tag", ""),
             "color": p["name"], "colorHex": p["color"], "price": p.get("price", PRICE), "listPrice": p.get("list", LIST), "priceUsd": p.get("usd", PRICE_INTL), "sizes": p.get("sizes", list(range(21, 37))), "out": [], "low": {}} for p in PRODUCTS}
@@ -491,4 +562,5 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     page_index(); page_checkout(); page_thanks(); page_shipping(); page_privacy(); page_terms()
     write_data_files()
+    page_preview()
     print("built", len(list(OUT.glob("*.html"))), "pages")
