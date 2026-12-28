@@ -29,6 +29,14 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-28: Live shop: photo galleries for the five Bounce products
+- Backup of the live site before the change: `backups/site-2026-12-28-before-live-bounce-photos.zip`.
+- The owner's 22 photos are now in the product cards of the live shop, with the same swipe slider as Macaw: Black 5, Dark Navy 5, Blue & Beige 4, Charcoal Grey 4, Multi Color 4. The hero keeps the cut-out photos.
+- Migration 14 sets the photos once, only for a product that still has its original cut-out photo and no gallery. Photos can be changed in Admin → Products. Prices, sizes and stock are not touched.
+- The photos moved from `preview/img/` to `img/`; the preview now shows the product data's own gallery, and its style cards are 4:3 so no shoe is cut off.
+- The hover tilt of the single cut-out photos is off in the photo sliders (it left a gap at the edge).
+- Files: `img/`, `api/lib.php`, `assets/style.css`, `assets/products.js` (generated fallback), `tools/build.py`, `index.html`, `preview/`.
+
 ### 2026-12-28: BG04 preview: the owner's photo selection for the Bounce styles
 - Backup of the live site before the change: `backups/site-2026-12-28-before-bounce-photos.zip`.
 - The 22 photos chosen by the owner, in the owner's order: Black 5, Dark Navy 5, Blue & Beige 4, Charcoal Grey 4, Multi Color 4. They replace the 18 from the previous round.

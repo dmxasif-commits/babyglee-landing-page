@@ -33,7 +33,7 @@
   const sync = () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i)); $('#gPrev').hidden = i <= 0; $('#gNext').hidden = i >= p.images.length - 1; };
   const step = d => track.scrollBy({ left: d * track.clientWidth, behavior: 'smooth' });
   $('#gPrev').onclick = () => step(-1); $('#gNext').onclick = () => step(1);
-  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true }); sync(); dots.hidden = p.images.length < 2; if (p.images.length < 2) $('.g').classList.add('solo'); else if (p.images[0] !== p.img) $('.g').classList.add('light');   // single photos are cut-outs on a clear background: show the whole shoe
+  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true }); sync(); dots.hidden = p.images.length < 2; if (p.images.length < 2) $('.g').classList.add('solo'); else if (slug !== 'macaw-series') $('.g').classList.add('light');   // single photos are cut-outs on a clear background: show the whole shoe
 
   /* ---------- sheets (main.js closes them: [data-close]) ---------- */
   let back = null;

@@ -18,11 +18,11 @@ PRODUCTS = [
     # Exclusive Macaw Series: first in the list, photo-based (boxed set), its own price and sizes (EU 26-30). Prices follow the main store listing.
     dict(key="macaw", slug="macaw-series", img="macaw-1", hero_img="macaw-hero", photo=True, gallery=["macaw-1", "macaw-2", "macaw-3", "macaw-4", "macaw-5", "macaw-6", "macaw-7"], name="Macaw Series", short="Macaw Series", color="#2f5fae",
          price=2190, list=4500, usd=0, sizes=list(range(26, 31)), sku="BMAC-01-MACAW", tag="New · Exclusive"),
-    dict(key="blue-beige", slug="bounce-blue-beige", img="blue-beige", name="Blue & Beige", short="Blue & Beige", color="#3d7fa5"),
-    dict(key="grey", slug="bounce-grey", img="grey", name="Charcoal Grey", short="Charcoal Grey", color="#8a9096"),
-    dict(key="navy-brown", slug="bounce-navy-brown", img="navy-brown", name="Dark Navy", short="Dark Navy", color="#26335a"),
-    dict(key="black", slug="bounce-black", img="black", name="Black", short="Black", color="#262626"),
-    dict(key="sky-blue", slug="bounce-sky-blue", img="sky-blue-yellow", name="Multi Color", short="Multi Color", color="#3fb4e8", price=1800, list=1800),   # Multi Color: full price, no discount
+    dict(key="blue-beige", slug="bounce-blue-beige", img="blue-beige-01-angled-pair", hero_img="blue-beige", gallery=["blue-beige-01-angled-pair", "blue-beige-02-front-pair", "blue-beige-03-front-and-side", "blue-beige-04-top-and-side"], name="Blue & Beige", short="Blue & Beige", color="#3d7fa5"),
+    dict(key="grey", slug="bounce-grey", img="grey-01-outsole-and-front", hero_img="grey", gallery=["grey-01-outsole-and-front", "grey-02-front-pair", "grey-03-top-and-side", "grey-04-side-pair"], name="Charcoal Grey", short="Charcoal Grey", color="#8a9096"),
+    dict(key="navy-brown", slug="bounce-navy-brown", img="navy-01-angled-pair", hero_img="navy-brown", gallery=["navy-01-angled-pair", "navy-02-outsole-and-front", "navy-03-front-pair", "navy-04-rear-quarter-pair", "navy-05-side-pair"], name="Dark Navy", short="Dark Navy", color="#26335a"),
+    dict(key="black", slug="bounce-black", img="black-01-angled-pair", hero_img="black", gallery=["black-01-angled-pair", "black-02-upper-detail", "black-03-outsole-and-front", "black-04-side-pair", "black-05-top-and-side"], name="Black", short="Black", color="#262626"),
+    dict(key="sky-blue", slug="bounce-sky-blue", img="multi-color-01-front-pair", hero_img="sky-blue-yellow", gallery=["multi-color-01-front-pair", "multi-color-02-angled-pair", "multi-color-03-side-profile", "multi-color-04-front-and-side"], name="Multi Color", short="Multi Color", color="#3fb4e8", price=1800, list=1800),   # Multi Color: full price, no discount
 ]
 
 ICONS = {
@@ -377,7 +377,7 @@ def showcase_block():
         if p.get("photo"):
             return (f'<li class="sc-item is-photo" data-i="{i}" data-slug="{p["slug"]}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-photo"><img src="img/{p.get("hero_img", p["img"])}.webp" alt="Babyglee {p["name"]} sneakers with the illustrated box" draggable="false"{hi}>'
                     f'<span class="sc-tag">{p.get("tag", "")}</span></div></li>')
-        return (f'<li class="sc-item" data-i="{i}" data-slug="{p["slug"]}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-shoe"><img src="img/{p["img"]}.webp" alt="Babyglee Bounce sneakers, {p["name"]}" draggable="false"{hi}></div><div class="sc-pod {pods[i % 5]}"></div></li>')
+        return (f'<li class="sc-item" data-i="{i}" data-slug="{p["slug"]}" data-name="{p["name"]}" data-color="{p["color"]}"><div class="sc-shoe"><img src="img/{p.get("hero_img", p["img"])}.webp" alt="Babyglee Bounce sneakers, {p["name"]}" draggable="false"{hi}></div><div class="sc-pod {pods[i % 5]}"></div></li>')
     items = "".join(sc_item(i, p) for i, p in enumerate(PRODUCTS))
     dots = "".join(f'<button type="button" class="sc-dot" data-go="{i}" aria-label="Show {p["name"]}"></button>' for i, p in enumerate(PRODUCTS))
     return (f'<div class="hero-sc" role="group" aria-label="Babyglee sneakers"><div class="sc-scene" id="scScene"><div class="sc-arch a1"></div><div class="sc-arch a2"></div><div class="sc-light"></div>'
@@ -484,10 +484,6 @@ def page_thanks():
 # ---------- BG04 preview (preview/): a separate, unlisted product page + the shop's own checkout, for the owner to try on a phone ----------
 # No order, lead or tracking leaves these pages: preview/setup.js switches the endpoints off and assets/tracking.js is not loaded. The live pages do not link here.
 PV_PAGES = {"macaw-series": "macaw.html", "bounce-blue-beige": "blue-beige.html", "bounce-grey": "grey.html", "bounce-navy-brown": "navy.html", "bounce-black": "black.html", "bounce-sky-blue": "multi-color.html"}
-# Photos for styles that have only one photo in the live product data: every preview/img/<key>-<nn>-<view>.webp (1200x900), in file name order.
-# A style with its own gallery in the admin keeps that one.
-PV_PHOTOS = {"bounce-blue-beige": "blue-beige", "bounce-grey": "grey", "bounce-navy-brown": "navy", "bounce-black": "black", "bounce-sky-blue": "multi-color"}
-
 def pv_page(name, title, page, main, sheets="", scripts="", body_cls=""):
     """Writes preview/<name>: own header and footer, shared style.css / main.js, live product data."""
     def a(path): return "../" + asset(path)
@@ -508,7 +504,7 @@ def pv_page(name, title, page, main, sheets="", scripts="", body_cls=""):
 <script src="../assets/config.js"></script>
 <script src="../assets/products.js"></script>
 <script src="../assets/reviews.js"></script>
-<script>window.BG04_PAGES = {json.dumps(PV_PAGES)}; window.BG04_PHOTOS = {json.dumps({s: [f"img/{x.name}" for x in sorted((OUT / "preview" / "img").glob(k + "-*.webp"))] for s, k in PV_PHOTOS.items()})};</script>
+<script>window.BG04_PAGES = {json.dumps(PV_PAGES)};</script>
 <script src="{own('setup.js')}"></script>
 </head>
 <body data-page="{page}" class="{body_cls}">

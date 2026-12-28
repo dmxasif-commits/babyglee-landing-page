@@ -45,7 +45,8 @@ function migrate(PDO $pdo, bool $sqlite): void {
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     $ver = 0;
     try { $ver = (int) $pdo->query("SELECT v FROM settings WHERE k = 'schema_version'")->fetchColumn(); } catch (Throwable $e) { /* first run */ }
-    if ($ver >= 13) return;
+    if ($ver >= 14) return;
+    if ($ver === 13) { migrate_14($pdo); return; }   // only the new step: the older ones would put back names and prices changed in the admin
     if ($ver < 1) {
     $ai = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
@@ -172,6 +173,25 @@ function migrate(PDO $pdo, bool $sqlite): void {
         }
     } catch (Throwable $e) { error_log('Babyglee migration 13: ' . $e->getMessage()); }
     set_setting('schema_version', '13');
+    migrate_14($pdo);
+}
+
+function migrate_14(PDO $pdo): void {
+    /* version 14: the owner's photo galleries for the five Bounce products: the first photo becomes the main photo, the rest go under "More photos".
+       Only for a product that still has its original cut-out photo and no gallery, so photos you set yourself in Admin > Products are kept. */
+    foreach ([
+        'bounce-blue-beige' => ['blue-beige', ['blue-beige-01-angled-pair', 'blue-beige-02-front-pair', 'blue-beige-03-front-and-side', 'blue-beige-04-top-and-side']],
+        'bounce-grey' => ['grey', ['grey-01-outsole-and-front', 'grey-02-front-pair', 'grey-03-top-and-side', 'grey-04-side-pair']],
+        'bounce-navy-brown' => ['navy-brown', ['navy-01-angled-pair', 'navy-02-outsole-and-front', 'navy-03-front-pair', 'navy-04-rear-quarter-pair', 'navy-05-side-pair']],
+        'bounce-black' => ['black', ['black-01-angled-pair', 'black-02-upper-detail', 'black-03-outsole-and-front', 'black-04-side-pair', 'black-05-top-and-side']],
+        'bounce-sky-blue' => ['sky-blue-yellow', ['multi-color-01-front-pair', 'multi-color-02-angled-pair', 'multi-color-03-side-profile', 'multi-color-04-front-and-side']],
+    ] as $slug => [$old, $g]) {
+        try {
+            $g = array_map(fn($n) => 'img/' . $n . '.webp', $g);
+            $pdo->prepare("UPDATE products SET img = ?, images = ? WHERE slug = ? AND img = ? AND (images IS NULL OR images IN ('', '[]'))")->execute([$g[0], json_encode(array_slice($g, 1)), $slug, 'img/' . $old . '.webp']);
+        } catch (Throwable $e) { error_log('Babyglee migration 14: ' . $e->getMessage()); }
+    }
+    set_setting('schema_version', '14');
 }
 
 function now(): string { return date('Y-m-d H:i:s'); }

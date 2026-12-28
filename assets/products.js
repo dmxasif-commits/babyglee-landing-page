@@ -34,9 +34,12 @@ window.BG_PRODUCTS = {
  "bounce-blue-beige": {
   "title": "Sneaker – Blue & Beige",
   "name": "Blue & Beige",
-  "img": "img/blue-beige.webp",
+  "img": "img/blue-beige-01-angled-pair.webp",
   "images": [
-   "img/blue-beige.webp"
+   "img/blue-beige-01-angled-pair.webp",
+   "img/blue-beige-02-front-pair.webp",
+   "img/blue-beige-03-front-and-side.webp",
+   "img/blue-beige-04-top-and-side.webp"
   ],
   "url": "#shop",
   "sku": "BSTD-01-BLUE-BEIGE",
@@ -70,9 +73,12 @@ window.BG_PRODUCTS = {
  "bounce-grey": {
   "title": "Sneaker – Charcoal Grey",
   "name": "Charcoal Grey",
-  "img": "img/grey.webp",
+  "img": "img/grey-01-outsole-and-front.webp",
   "images": [
-   "img/grey.webp"
+   "img/grey-01-outsole-and-front.webp",
+   "img/grey-02-front-pair.webp",
+   "img/grey-03-top-and-side.webp",
+   "img/grey-04-side-pair.webp"
   ],
   "url": "#shop",
   "sku": "BSTD-01-GREY",
@@ -106,9 +112,13 @@ window.BG_PRODUCTS = {
  "bounce-navy-brown": {
   "title": "Sneaker – Dark Navy",
   "name": "Dark Navy",
-  "img": "img/navy-brown.webp",
+  "img": "img/navy-01-angled-pair.webp",
   "images": [
-   "img/navy-brown.webp"
+   "img/navy-01-angled-pair.webp",
+   "img/navy-02-outsole-and-front.webp",
+   "img/navy-03-front-pair.webp",
+   "img/navy-04-rear-quarter-pair.webp",
+   "img/navy-05-side-pair.webp"
   ],
   "url": "#shop",
   "sku": "BSTD-01-NAVY-BROWN",
@@ -142,9 +152,13 @@ window.BG_PRODUCTS = {
  "bounce-black": {
   "title": "Sneaker – Black",
   "name": "Black",
-  "img": "img/black.webp",
+  "img": "img/black-01-angled-pair.webp",
   "images": [
-   "img/black.webp"
+   "img/black-01-angled-pair.webp",
+   "img/black-02-upper-detail.webp",
+   "img/black-03-outsole-and-front.webp",
+   "img/black-04-side-pair.webp",
+   "img/black-05-top-and-side.webp"
   ],
   "url": "#shop",
   "sku": "BSTD-01-BLACK",
@@ -178,9 +192,12 @@ window.BG_PRODUCTS = {
  "bounce-sky-blue": {
   "title": "Sneaker – Multi Color",
   "name": "Multi Color",
-  "img": "img/sky-blue-yellow.webp",
+  "img": "img/multi-color-01-front-pair.webp",
   "images": [
-   "img/sky-blue-yellow.webp"
+   "img/multi-color-01-front-pair.webp",
+   "img/multi-color-02-angled-pair.webp",
+   "img/multi-color-03-side-profile.webp",
+   "img/multi-color-04-front-and-side.webp"
   ],
   "url": "#shop",
   "sku": "BSTD-01-SKY-BLUE",
