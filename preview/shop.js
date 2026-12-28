@@ -10,7 +10,7 @@
   const soldOut = p => (p.sizes || []).every(n => (p.out || []).map(Number).includes(+n));
   const card = (s, eu) => {
     const p = PR[s], z = p.sizes || [], off = p.listPrice > p.price;
-    return `<a class="card${p.images.length > 1 && p.images[0] === p.img ? ' photo' : ''}" href="${PG[s]}${eu ? '?eu=' + eu : ''}"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" width="400" height="400"><b>${esc(p.name)}</b><span class="c-p">${fmt(p.price)}${off ? ` <s>${fmt(p.listPrice)}</s>` : ''}</span><small>${soldOut(p) ? 'Sold out' : z.length ? 'EU ' + z[0] + '–' + z[z.length - 1] : ''}</small></a>`;
+    return `<a class="card${p.images.length > 1 ? ' photo' : ''}" href="${PG[s]}${eu ? '?eu=' + eu : ''}"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" width="400" height="400"><b>${esc(p.name)}</b><span class="c-p">${fmt(p.price)}${off ? ` <s>${fmt(p.listPrice)}</s>` : ''}</span><small>${soldOut(p) ? 'Sold out' : z.length ? 'EU ' + z[0] + '–' + z[z.length - 1] : ''}</small></a>`;
   };
   /* styles that have a size in stock; used by the size finder on the product pages */
   window.BG04 = { cardsFor: (eu, not) => slugs.filter(s => s !== not && (PR[s].sizes || []).map(Number).includes(eu) && !(PR[s].out || []).map(Number).includes(eu)).map(s => card(s, eu)).join('') };

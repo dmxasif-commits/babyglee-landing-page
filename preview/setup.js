@@ -8,6 +8,4 @@
   /* photo paths in the product data are relative to the shop's root */
   const up = u => /^(https?:|\/|data:)/.test(u || '') ? u : '../' + u;
   Object.values(window.BG_PRODUCTS || {}).forEach(p => { p.img = up(p.img); p.images = (p.images && p.images.length ? p.images : [p.img]).map(u => u.startsWith('../') ? u : up(u)); });
-  /* styles with a single photo in the product data get the preview's own photo set; the cut-out (p.img) stays for the cards and the bag */
-  Object.entries(window.BG04_PHOTOS || {}).forEach(([s, a]) => { const p = (window.BG_PRODUCTS || {})[s]; if (p && p.images.length < 2) p.images = a; });
 })();
