@@ -117,3 +117,7 @@ body{background:#fff;color:var(--ink)}
 @media(max-width:340px){.cl2{column-gap:7px}.cl2 img{width:46px;height:35px}.cl2{grid-template-columns:46px minmax(0,1fr) auto auto}#coForm .opt span{padding:8px}}
 /* white dots stay visible on a light photo */
 .g:not(.light) .g-dots i{box-shadow:0 0 0 1.5px rgba(16,46,52,.45)}
+
+/* checkout: the size of each pair is a menu */
+.cl2-m{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:2px}.cl2-s{min-height:44px;max-width:100%;padding:0 6px;border:1px solid #9fc4c4;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:700}.cl2-m small{white-space:nowrap}
+.co-msg{margin:6px 0 0;font-size:.9rem;font-weight:700;color:var(--teal)}.co-msg:empty{display:none}

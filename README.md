@@ -22,13 +22,22 @@ Plus `shipping-returns.html`, `privacy.html`, `terms.html`.
 
 - **Customer reviews:** Admin → Reviews (text or a screenshot of a real review). The section stays hidden until you add one. No reviews or statistics are made up.
 - **More product photos:** Admin → Products → a product → *More photos*.
-- Placeholders to confirm: price ৳1,290 (list ৳1,800), €35, delivery ৳60 inside / ৳120 outside Dhaka, WhatsApp number (Admin → Settings).
+- Placeholders to confirm: price ৳1,290 (list ৳1,800), €45 (Macaw €75), delivery ৳60 inside / ৳120 outside Dhaka, WhatsApp number (Admin → Settings).
 
 ## Rules
 
 See `CLAUDE.md`: record every change below, back up before changing, mobile first, never commit `api/config.php`.
 
 ## Changelog
+
+### 2026-12-29: Macaw regular price, international prices, Grey first photo, size change in checkout
+- Backup of the live site before the change: `backups/site-2026-12-29-before-prices-and-size-change.zip`.
+- **Macaw Series:** regular price ৳3,000 (confirmed by the owner), offer price ৳2,190, so the shop shows "Save ৳810".
+- **International price:** Macaw €75, the five Bounce styles €45 (was €35). Shown for reference only; orders are charged in taka.
+- **Charcoal Grey:** the front view of the pair is the first photo; the photo with the outsole moved to third.
+- **Checkout:** the size of each pair is a menu, so it can be changed without going back. Sold-out sizes cannot be chosen. Changing to a size already in the bag joins the two lines (at most 10 pairs of one size). It sends `select_size`, not a second `add_to_cart`, and an incomplete order is saved with the new size.
+- Database step 17 (runs once) sets the prices and the photo only where the earlier value is still there; prices set in Admin are kept.
+- Files: `api/lib.php`, `admin/index.php` (default for a new product), `assets/main.js`, `assets/shop.css`, `assets/config.js`, `assets/products.js`, `tools/build.py`, all pages.
 
 ### 2026-12-29: On-foot photo as the second photo of every style (BG07)
 - Backup of the live site before the change: `backups/site-2026-12-29-before-on-foot-photos.zip`.
