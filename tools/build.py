@@ -484,8 +484,9 @@ def page_thanks():
 # ---------- BG04 preview (preview/): a separate, unlisted product page + the shop's own checkout, for the owner to try on a phone ----------
 # No order, lead or tracking leaves these pages: preview/setup.js switches the endpoints off and assets/tracking.js is not loaded. The live pages do not link here.
 PV_PAGES = {"macaw-series": "macaw.html", "bounce-blue-beige": "blue-beige.html", "bounce-grey": "grey.html", "bounce-navy-brown": "navy.html", "bounce-black": "black.html", "bounce-sky-blue": "multi-color.html"}
-# Photos for styles that have only one photo in the live product data: preview/img/<key>-<n>.webp (1200x900). A style with its own gallery in the admin keeps that one.
-PV_PHOTOS = {"bounce-blue-beige": ("blue-beige", 3), "bounce-grey": ("grey", 5), "bounce-navy-brown": ("navy", 3), "bounce-black": ("black", 3), "bounce-sky-blue": ("multi", 4)}
+# Photos for styles that have only one photo in the live product data: every preview/img/<key>-<nn>-<view>.webp (1200x900), in file name order.
+# A style with its own gallery in the admin keeps that one.
+PV_PHOTOS = {"bounce-blue-beige": "blue-beige", "bounce-grey": "grey", "bounce-navy-brown": "navy", "bounce-black": "black", "bounce-sky-blue": "multi-color"}
 
 def pv_page(name, title, page, main, sheets="", scripts="", body_cls=""):
     """Writes preview/<name>: own header and footer, shared style.css / main.js, live product data."""
@@ -507,7 +508,7 @@ def pv_page(name, title, page, main, sheets="", scripts="", body_cls=""):
 <script src="../assets/config.js"></script>
 <script src="../assets/products.js"></script>
 <script src="../assets/reviews.js"></script>
-<script>window.BG04_PAGES = {json.dumps(PV_PAGES)}; window.BG04_PHOTOS = {json.dumps({s: [f"img/{k}-{i}.webp" for i in range(1, n + 1)] for s, (k, n) in PV_PHOTOS.items()})};</script>
+<script>window.BG04_PAGES = {json.dumps(PV_PAGES)}; window.BG04_PHOTOS = {json.dumps({s: [f"img/{x.name}" for x in sorted((OUT / "preview" / "img").glob(k + "-*.webp"))] for s, k in PV_PHOTOS.items()})};</script>
 <script src="{own('setup.js')}"></script>
 </head>
 <body data-page="{page}" class="{body_cls}">
