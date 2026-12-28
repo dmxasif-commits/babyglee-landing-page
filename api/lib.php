@@ -45,8 +45,9 @@ function migrate(PDO $pdo, bool $sqlite): void {
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     $ver = 0;
     try { $ver = (int) $pdo->query("SELECT v FROM settings WHERE k = 'schema_version'")->fetchColumn(); } catch (Throwable $e) { /* first run */ }
-    if ($ver >= 14) return;
-    if ($ver === 13) { migrate_14($pdo); return; }   // only the new step: the older ones would put back names and prices changed in the admin
+    if ($ver >= 15) return;
+    if ($ver === 14) { migrate_15($pdo); return; }
+    if ($ver === 13) { migrate_14($pdo); return; }   // only the new steps: the older ones would put back names and prices changed in the admin
     if ($ver < 1) {
     $ai = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
@@ -166,7 +167,7 @@ function migrate(PDO $pdo, bool $sqlite): void {
             $lo = (int) $pdo->query('SELECT COALESCE(MIN(sort), 0) FROM products')->fetchColumn();
             $pdo->prepare('INSERT INTO products (slug, sku, name, color, color_hex, img, images, price, list_price, price_usd, sizes, page, active, sort, tag, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?)')
                 ->execute(['macaw-series', 'BMAC-01-MACAW', 'Sneaker – Macaw Series', 'Macaw Series', '#2f5fae', 'img/macaw-1.webp', json_encode(['img/macaw-2.webp', 'img/macaw-3.webp', 'img/macaw-4.webp', 'img/macaw-5.webp', 'img/macaw-6.webp', 'img/macaw-7.webp']),
-                    2190, 4500, 0, '26,27,28,29,30', '#shop', $lo - 1, 'New · Exclusive', now()]);
+                    2190, 2190, 0, '26,27,28,29,30', '#shop', $lo - 1, 'New · Exclusive', now()]);
             $pid = (int) $pdo->query("SELECT id FROM products WHERE slug = 'macaw-series'")->fetchColumn();
             $vi = $pdo->prepare('INSERT INTO variants (product_id, size, stock) VALUES (?, ?, 0)');
             foreach ([26, 27, 28, 29, 30] as $sz) $vi->execute([$pid, $sz]);
@@ -192,6 +193,13 @@ function migrate_14(PDO $pdo): void {
         } catch (Throwable $e) { error_log('Babyglee migration 14: ' . $e->getMessage()); }
     }
     set_setting('schema_version', '14');
+    migrate_15($pdo);
+}
+
+/* version 15: the Macaw no longer shows the old price 4,500 (no record that it was ever sold at it). Runs once and only if that price is still there; set a verified regular price in Admin > Products > Old price. */
+function migrate_15(PDO $pdo): void {
+    try { $pdo->exec("UPDATE products SET list_price = price WHERE sku = 'BMAC-01-MACAW' AND list_price = 4500"); } catch (Throwable $e) { error_log('Babyglee migration 15: ' . $e->getMessage()); }
+    set_setting('schema_version', '15');
 }
 
 function now(): string { return date('Y-m-d H:i:s'); }

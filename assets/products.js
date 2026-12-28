@@ -19,7 +19,7 @@ window.BG_PRODUCTS = {
   "color": "Macaw Series",
   "colorHex": "#2f5fae",
   "price": 2190,
-  "listPrice": 4500,
+  "listPrice": 2190,
   "priceUsd": 0,
   "sizes": [
    26,

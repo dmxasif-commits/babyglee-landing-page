@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png?v=8cbc360e">
 <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png?v=fd0cc565">
 <link rel="stylesheet" href="assets/style.css?v=0e05f2fa">
-<link rel="stylesheet" href="assets/shop.css?v=80914588">
+<link rel="stylesheet" href="assets/shop.css?v=a39f3d7c">
 <script src="assets/config.js"></script>
 <script src="assets/products.js"></script>
 <script src="assets/reviews.js"></script>
@@ -28,57 +28,30 @@
 <header class="pv-hdr"><a href="index.html" aria-label="Babyglee home"><img src="img/logo.webp" alt="Babyglee" width="117" height="87"></a>
   <nav aria-label="Main"><a href="index.html#shop">Shop</a><button type="button" data-open-size>Size guide</button><a class="bag" href="checkout.html">Bag <i class="js-cart-count">0</i></a></nav></header>
 <main>
-<section class="page-hero slim"><div class="wrap"><ol class="progress" aria-label="Progress"><li class="done"><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg> Choose</li><li class="on">2 Checkout</li><li>3 Done</li></ol><h1>Checkout</h1><p>Delivering to Bangladesh · Pay in BDT on delivery</p></div></section>
-<section class="sec"><div class="wrap narrow-lg">
+<section class="co"><h1>Checkout</h1>
   <div class="empty-state" id="coEmpty" hidden><span class="okc"><svg class="ic " aria-hidden="true"><use href="#i-bag"/></svg></span><h3>Your bag is empty</h3><p>Choose your pairs first, then come back to check out.</p><a class="btn" href="index.html#shop">Choose your pair</a></div>
-  <div class="co-grid" id="coGrid">
-    <form id="coForm" class="co-form" novalidate>
-      <h3 class="sum-t">Delivery details</h3>
-      <div class="fld"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required><small class="err"></small></div>
-      <div class="fld"><label for="f-phone">Mobile number</label><div class="phone"><span class="pfx"><span class="flag-bd" role="img" aria-label="Bangladesh flag"></span>+88</span><input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="01XXXXXXXXX" aria-describedby="phoneHint" required></div><small class="fine" id="phoneHint">11 digits, starting with 01</small><small class="err"></small></div>
-      <div class="fld"><label for="f-email">Email <span class="opt-t">(optional)</span></label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"><small class="err"></small></div>
-      <div class="fld"><label for="f-country">Country</label><div class="country"><span class="flag-bd" role="img" aria-label="Bangladesh flag"></span><input id="f-country" name="country" value="Bangladesh" readonly aria-readonly="true"></div><small class="fine">We currently deliver to Bangladesh.</small></div>
+  <div id="coGrid"><div id="coLines" aria-label="Your bag"></div>
+    <form id="coForm" novalidate data-clarity-mask="true">
+      <div class="fld"><label for="f-name">Full name</label><input id="f-name" name="name" autocomplete="name" required><small class="err"></small></div>
+      <div class="fld"><label for="f-phone">Mobile number</label><div class="phone"><span class="pfx"><span class="flag-bd" role="img" aria-label="Bangladesh flag"></span>+88</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required></div><small class="err"></small></div>
       <div class="fld"><label for="f-district">District</label><select id="f-district" name="district" autocomplete="address-level1" required><option value="">Select your district</option><option value="Bagerhat">Bagerhat</option><option value="Bandarban">Bandarban</option><option value="Barguna">Barguna</option><option value="Barishal">Barishal</option><option value="Bhola">Bhola</option><option value="Bogura">Bogura</option><option value="Brahmanbaria">Brahmanbaria</option><option value="Chandpur">Chandpur</option><option value="Chapainawabganj">Chapainawabganj</option><option value="Chattogram">Chattogram</option><option value="Chuadanga">Chuadanga</option><option value="Cumilla">Cumilla</option><option value="Cox's Bazar">Cox's Bazar</option><option value="Dhaka">Dhaka</option><option value="Dinajpur">Dinajpur</option><option value="Faridpur">Faridpur</option><option value="Feni">Feni</option><option value="Gaibandha">Gaibandha</option><option value="Gazipur">Gazipur</option><option value="Gopalganj">Gopalganj</option><option value="Habiganj">Habiganj</option><option value="Jamalpur">Jamalpur</option><option value="Jashore">Jashore</option><option value="Jhalokathi">Jhalokathi</option><option value="Jhenaidah">Jhenaidah</option><option value="Joypurhat">Joypurhat</option><option value="Khagrachhari">Khagrachhari</option><option value="Khulna">Khulna</option><option value="Kishoreganj">Kishoreganj</option><option value="Kurigram">Kurigram</option><option value="Kushtia">Kushtia</option><option value="Lakshmipur">Lakshmipur</option><option value="Lalmonirhat">Lalmonirhat</option><option value="Madaripur">Madaripur</option><option value="Magura">Magura</option><option value="Manikganj">Manikganj</option><option value="Meherpur">Meherpur</option><option value="Moulvibazar">Moulvibazar</option><option value="Munshiganj">Munshiganj</option><option value="Mymensingh">Mymensingh</option><option value="Naogaon">Naogaon</option><option value="Narail">Narail</option><option value="Narayanganj">Narayanganj</option><option value="Narsingdi">Narsingdi</option><option value="Natore">Natore</option><option value="Netrokona">Netrokona</option><option value="Nilphamari">Nilphamari</option><option value="Noakhali">Noakhali</option><option value="Pabna">Pabna</option><option value="Panchagarh">Panchagarh</option><option value="Patuakhali">Patuakhali</option><option value="Pirojpur">Pirojpur</option><option value="Rajbari">Rajbari</option><option value="Rajshahi">Rajshahi</option><option value="Rangamati">Rangamati</option><option value="Rangpur">Rangpur</option><option value="Satkhira">Satkhira</option><option value="Shariatpur">Shariatpur</option><option value="Sherpur">Sherpur</option><option value="Sirajganj">Sirajganj</option><option value="Sunamganj">Sunamganj</option><option value="Sylhet">Sylhet</option><option value="Tangail">Tangail</option><option value="Thakurgaon">Thakurgaon</option></select><small class="err"></small></div>
-      <div class="fld"><label for="f-addr">Full address</label><textarea id="f-addr" name="address" rows="3" autocomplete="street-address" placeholder="House, road, area, thana" required></textarea><small class="err"></small></div>
-      <fieldset class="fld"><legend>Delivery area</legend>
+      <div class="fld"><label for="f-addr">Full address</label><textarea id="f-addr" name="address" rows="2" autocomplete="street-address" placeholder="House, road, area or village, thana" required></textarea><small class="err"></small></div>
+      <fieldset class="fld"><legend>Delivery charge</legend>
         <div class="opts"><label class="opt"><input type="radio" name="area" value="dhaka" checked><span><b>Inside Dhaka</b><em id="chD"></em></span></label>
-        <label class="opt"><input type="radio" name="area" value="outside"><span><b>Outside Dhaka</b><em id="chO"></em></span></label></div></fieldset>
-      <fieldset class="fld"><legend>Payment</legend><div class="opt on-static"><span><b>Cash on Delivery</b><em>Pay in BDT when your parcel arrives</em></span></div>
-        <p class="fine pay-more">Prefer to pay online? bKash: merchant account <b>01974974973</b> (Payment option). Tell our team when we call to confirm your order.</p></fieldset>
+        <label class="opt"><input type="radio" name="area" value="outside"><span><b>Outside Dhaka</b><em id="chO"></em></span></label></div>
+        <small class="fine">We check your address and confirm any change to the total with you before dispatch.</small></fieldset>
+      <dl class="tots"><div><dt>Subtotal</dt><dd id="sSub"></dd></div><div><dt>Delivery</dt><dd id="sDel"></dd></div><div class="tot"><dt>Total (Cash on Delivery)</dt><dd id="sTot"></dd></div></dl>
+      <p class="pod"><svg class="ic " aria-hidden="true"><use href="#i-cash"/></svg> Pay on delivery</p>
+      <details class="pay-more"><summary>Prefer to pay by bKash?</summary><p>bKash merchant account <b>01974974973</b> (Payment option). Tell our team when we call to confirm your order.</p></details>
+      <p class="fine"><svg class="ic " aria-hidden="true"><use href="#i-shield"/></svg> Your details are used to process and deliver your order. See our <a href="privacy.html">privacy policy</a>.</p>
       <p class="err-box" id="sendErr" role="alert" hidden>Sorry, we couldn't place your order. Please check your connection and try again, or call us on +880 1974-974973.</p>
       <div class="co-submit"><button class="btn lg block" type="submit" id="submitBtn">Place order</button></div>
-      <p class="fine center"><svg class="ic " aria-hidden="true"><use href="#i-shield"/></svg> Your details are used only to deliver your order.</p>
     </form>
-    <aside class="summary" aria-label="Order summary"><details class="sum-d" id="sumD" open>
-      <summary class="sum-t"><span>Order summary</span><b id="sumTop"></b></summary>
-      <div id="coLines"></div>
-      <dl><div><dt>Subtotal</dt><dd id="sSub"></dd></div><div><dt>Delivery</dt><dd id="sDel"></dd></div><div class="tot"><dt>Total (COD)</dt><dd id="sTot"></dd></div></dl>
-      <p class="fine"><a class="lnk-b" href="index.html#shop">← Add more pairs</a> · <a class="lnk-b" href="https://wa.me/8801974974973" target="_blank" rel="noopener">Chat on WhatsApp</a></p>
-    </details></aside>
-  </div>
-</div></section>
+  </div></section>
 </main>
 <footer class="ftr">
-  <div class="wrap ftr-grid">
-    <div class="ftr-brand">
-      <img src="img/logo.webp" alt="Babyglee" width="117" height="87">
-      <p>An international kids' sneaker brand, designed for European markets and available in Bangladesh.</p>
-      <div class="soc"><a href="https://facebook.com/Babyglee.Official" target="_blank" rel="noopener" aria-label="Babyglee on Facebook"><svg class="ic " aria-hidden="true"><use href="#i-facebook"/></svg></a>
-      <a href="https://wa.me/8801974974973" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="ic " aria-hidden="true"><use href="#i-whatsapp"/></svg></a></div>
-    </div>
-    <div><h4>Customer Care</h4><a href="shipping-returns.html">Shipping &amp; returns</a><a href="index.html#faq">FAQ</a><button type="button" data-open-size>Size guide</button></div>
-    <div><h4>Shop</h4><a href="macaw.html">Macaw Series</a><a href="index.html#shop">All styles</a><a href="index.html#why">Why Babyglee®</a></div>
-    <div><h4>Company</h4><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms &amp; conditions</a></div>
-    <div class="ftr-contact"><h4>Reach Us</h4>
-      <a href="https://wa.me/8801974974973"><svg class="ic " aria-hidden="true"><use href="#i-whatsapp"/></svg> +880 1974-974973</a>
-      <a href="mailto:info@babygleebd.com"><svg class="ic " aria-hidden="true"><use href="#i-mail"/></svg> info@babygleebd.com</a>
-      <span class="ln"><svg class="ic " aria-hidden="true"><use href="#i-pin"/></svg> Dhaka office: Pallabi, Mirpur 12</span>
-      <span class="ln"><svg class="ic " aria-hidden="true"><use href="#i-pin"/></svg> EU office: Pontedera, Italy</span>
-      <span class="ln"><svg class="ic " aria-hidden="true"><use href="#i-clock"/></svg> 11 AM – 9 PM (BST)</span></div>
-  </div>
-  <div class="wrap ftr-bottom"><span>© 2025 Babyglee® — A concern of AMC Knit Composite Ltd.</span><span>Trademark Reg. No. 210926 (Class 25) · Trade licence TRAD/DNCC/090476/2022</span></div>
+<nav class="wrap ftr-short" aria-label="Policies"><a href="shipping-returns.html">Shipping &amp; returns</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>  <div class="wrap ftr-bottom"><span>© 2025 Babyglee® — A concern of AMC Knit Composite Ltd.</span><span>Trademark Reg. No. 210926 (Class 25) · Trade licence TRAD/DNCC/090476/2022</span></div>
 </footer>
-<a class="fab fab-wa" id="waFab" href="https://wa.me/8801974974973" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg class="ic " aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
 <div class="sheet-wrap" id="sizeModal" hidden>
   <div class="sheet-scrim" data-close></div>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="szTitle">
@@ -98,6 +71,6 @@
   </section>
 </div>
 
-<script src="assets/main.js?v=d12e7468"></script>
+<script src="assets/main.js?v=82846bc1"></script>
 </body>
 </html>

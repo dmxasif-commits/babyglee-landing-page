@@ -109,6 +109,7 @@ const valueOf = items => T.sum(items);
 
 
 const el = (form, k) => form.elements.namedItem(k);
+const emailOf = form => form.elements.namedItem('email')?.value?.trim() ?? '';   // checkout has no email box; kept for any form that does
 const phoneOk = v => /^01[3-9]\d{8}$/.test(v);
 /* Bangladesh mobile number: "+88" is fixed in front; the box keeps digits only, starts with 0, and stops at 11 digits. */
 function cleanPhone(v) {
@@ -123,7 +124,7 @@ function watchLead(form, source, getItems) {
   let token = ''; try { token = sessionStorage.getItem('bg_lead') || ''; } catch (e) {}
   if (!token) { token = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)).toLowerCase(); try { sessionStorage.setItem('bg_lead', token); } catch (e) {} }
   let timer, retryTimer, saved = '', inflight = '', tries = 0, leadPushed = false;
-  const bodyNow = () => JSON.stringify({ token, source, phone: el(form, 'phone').value, name: el(form, 'name').value, email: el(form, 'email').value, district: el(form, 'district').value, address: el(form, 'address').value,
+  const bodyNow = () => JSON.stringify({ token, source, phone: el(form, 'phone').value, name: el(form, 'name').value, email: emailOf(form), district: el(form, 'district').value, address: el(form, 'address').value,
     area: el(form, 'district').value || el(form, 'address').value ? (el(form, 'area').value === 'dhaka' ? 'Inside Dhaka' : 'Outside Dhaka') : '',
     items: getItems().map(i => ({ slug: i.slug, size: +i.size || 0, qty: i.qty })), tracking: Object.assign({ page_url: location.href, referrer: document.referrer }, T.attribution().last || {}, T.ids()) });
   /* The Lead event means "a valid mobile number was captured". It is sent once the backend has confirmed the save (right away in demo mode, where nothing is saved). */
@@ -153,14 +154,13 @@ function watchLead(form, source, getItems) {
 const rules = {
   name: v => v.trim().length < 2 ? 'Please enter your name' : '',
   phone: v => !phoneOk(v) ? 'Enter your 11-digit mobile number, e.g. 01712345678' : '',
-  email: v => v.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? 'Enter a valid email or leave it empty' : '',
   district: v => !v ? 'Please select your district' : '',
   address: v => v.trim().length < 10 ? 'Please enter your full address' : ''
 };
 const setErr = (f, msg) => { const s = f.closest('.fld').querySelector('.err'); if (s) s.textContent = msg || ''; f.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
 /* On blur only that field is checked (no page jumps while the parent is still filling the form). */
 function bindFields(form) {
-  const keys = Object.keys(rules);
+  const keys = Object.keys(rules).filter(k => el(form, k));
   const check = k => { const f = el(form, k), m = rules[k](f.value); setErr(f, m); return !m; };
   keys.forEach(k => { const f = el(form, k); f.addEventListener(f.tagName === 'SELECT' ? 'change' : 'blur', () => (f.value || f.tagName === 'SELECT') && check(k)); });
   return {
@@ -177,11 +177,18 @@ function bindDistrict(form) {
   });
 }
 const newId = () => 'BG' + Date.now().toString(36).toUpperCase().slice(-7);
+/* The same order sent again (answer lost, then a retry or a reload) keeps its ID, so the server stores it once. A changed bag or address is a new order. */
+const orderId = sig => {
+  try { const t = JSON.parse(sessionStorage.getItem('bg_try') || 'null'); if (t && t.sig === sig) return t.id; } catch (e) {}
+  const id = newId(); try { sessionStorage.setItem('bg_try', JSON.stringify({ sig, id })); } catch (e) {}
+  return id;
+};
 const areaLabel = a => a === 'dhaka' ? 'Inside Dhaka' : 'Outside Dhaka';
-const custOf = form => ({ name: el(form, 'name').value, phone: el(form, 'phone').value, email: el(form, 'email').value, address: el(form, 'address').value, district: el(form, 'district').value });
+const custOf = form => ({ name: el(form, 'name').value, phone: el(form, 'phone').value, email: emailOf(form), address: el(form, 'address').value, district: el(form, 'district').value });
 const buildOrder = (form, source, items, area) => {
   const sub = items.reduce((a, i) => a + i.qty * i.price, 0), del = BG.DELIVERY[area], c = custOf(form);
-  return { id: newId(), source, items, name: c.name.trim(), phone: c.phone.trim(), email: c.email.trim(), country: 'Bangladesh', district: c.district,
+  const id = orderId(JSON.stringify([items.map(i => [i.slug, i.size, i.qty]), c.name.trim(), c.phone, c.district, c.address.trim(), area]));
+  return { id, source, items, name: c.name.trim(), phone: c.phone.trim(), email: c.email.trim(), country: 'Bangladesh', district: c.district,
     address: c.address.trim(), area: areaLabel(area), subtotal: sub, delivery: del, total: sub + del, payment: 'Cash on Delivery', page: location.href, time: new Date().toISOString() };
 };
 /* Sends the order to ORDER_ENDPOINT. With no endpoint the site is in demo mode: the order is only kept locally. */
@@ -277,7 +284,7 @@ const slugHere = page === 'product' ? ($('#pdp').dataset.slug || new URLSearchPa
 const nameOf = s => PR[s].name || PR[s].title;
 const cardHTML = (s, eu) => {
   const p = PR[s], z = sizesOf(s) || [], l = listOf(s), pr = priceOf(s);
-  return `<a class="card${imgsOf(s).length > 1 ? ' photo' : ''}" id="p-${esc(s)}" data-slug="${esc(s)}" href="${esc(urlOf(s, eu))}"><img src="${esc(imgsOf(s)[0])}" alt="${esc(nameOf(s))}" loading="lazy" width="400" height="300"><b>${esc(nameOf(s))}</b><span class="c-p">${fmt(pr)}${l > pr ? ` <s>${fmt(l)}</s>` : ''}</span><small>${soldOut(s) ? 'Sold out' : z.length ? 'EU ' + z[0] + '–' + z[z.length - 1] : ''}</small></a>`;
+  return `<a class="card${imgsOf(s).length > 1 ? ' photo' : ''}" id="p-${esc(s)}" data-slug="${esc(s)}" href="${esc(urlOf(s, eu))}"><img src="${esc(imgsOf(s)[0])}" alt="${esc(nameOf(s))}" loading="lazy" width="400" height="300"><b>${esc(nameOf(s))}</b><span class="c-p">${fmt(pr)}${l > pr ? ` <s>${fmt(l)}</s> <em>Save ${fmt(l - pr)}</em>` : ''}</span><small>${soldOut(s) ? 'Sold out' : z.length ? 'EU ' + z[0] + '–' + z[z.length - 1] : ''}</small></a>`;
 };
 /* styles that have this size in stock (size finder on a product page) */
 const cardsFor = (eu, not) => slugsAll.filter(s => s !== not && (sizesOf(s) || []).includes(eu) && !outOf(s).includes(eu)).map(s => cardHTML(s, eu).replace(/ id="[^"]*"/, '')).join('');
@@ -291,13 +298,9 @@ const count = () => cart.reduce((a, i) => a + i.qty, 0);
 const subtotal = () => cart.reduce((a, i) => a + i.qty * priceOf(i.slug), 0);
 const toOrderItems = list => list.map(i => ({ product: PR[i.slug].title, slug: i.slug, size: i.size, qty: i.qty, price: priceOf(i.slug) }));
 
-const lineHTML = (i, edit) => {
-  const p = PR[i.slug];
-  return `<div class="cl" data-k="${i.k}"><img src="${p.img}" alt="" loading="lazy">
-    <div class="cl-i"><b>${p.title}</b><small>Size EU ${i.size}</small>
-    ${edit ? `<div class="qty sm"><button type="button" data-act="dec" aria-label="Decrease quantity">−</button><output>${i.qty}</output><button type="button" data-act="inc" aria-label="Increase quantity">+</button></div>` : `<small>Qty ${i.qty}</small>`}</div>
-    <div class="cl-p"><b>${fmt(i.qty * priceOf(i.slug))}</b>${edit ? '<button type="button" class="rm" data-act="rm">Remove</button>' : ''}</div></div>`;
-};
+/* Checkout: one short line for each pair; Edit opens quantity, remove and "add another pair". */
+const lineHTML = (i, open) => `<div class="cl2" data-k="${esc(i.k)}"><img src="${esc(imgsOf(i.slug)[0])}" alt="" width="56" height="42"><div><b>${esc(nameOf(i.slug))}</b><small>EU ${i.size} · Qty ${i.qty}</small></div><b class="cl2-p">${fmt(i.qty * priceOf(i.slug))}</b><button type="button" class="cl2-e" data-act="edit" aria-expanded="${open}" aria-label="Edit ${esc(nameOf(i.slug))}, EU ${i.size}">${open ? 'Done' : 'Edit'}</button>
+  ${open ? `<div class="cl2-x"><div class="qty"><button type="button" data-act="dec" aria-label="Decrease quantity">−</button><output>${i.qty}</output><button type="button" data-act="inc" aria-label="Increase quantity"${i.qty >= 10 ? ' disabled' : ''}>+</button></div><button type="button" class="rm" data-act="rm">Remove</button><a href="index.html#shop">Add another pair</a></div>` : ''}</div>`;
 
 let onCartChange = () => {};
 function refresh() {
@@ -358,8 +361,6 @@ if (page === 'landing') {
   const m = /^#p-(.+)$/.exec(location.hash);
   if (m && PR[m[1]]) { const u = urlOf(m[1]), q = location.search.slice(1); location.replace(q ? u + (u.includes('?') ? '&' : '?') + q : u); }
   if (location.hash === '#size') openSheet(sizeModal);
-  const hl = i => $$('.hs,.anat-list li').forEach(x => x.classList.toggle('on', x.dataset.i === String(i)));
-  $$('.hs,.anat-list li').forEach(x => { x.addEventListener('click', () => hl(x.dataset.i)); x.addEventListener('mouseenter', () => hl(x.dataset.i)); });
 }
 
 /* =====================================================================
@@ -371,8 +372,8 @@ if (page === 'product' && PR[slugHere]) {
   let size = 0, want = '';
   if (!PAGES[slug]) document.title = name + ' — Babyglee';
   $('#pName').textContent = name; $('#pPrice').textContent = fmt(priceOf(slug));
-  if (listOf(slug) > priceOf(slug)) { $('#pList').textContent = fmt(listOf(slug)); $('#pList').hidden = false; $('#pOff').textContent = 'Save ' + Math.round((listOf(slug) - priceOf(slug)) / listOf(slug) * 100) + '%'; $('#pOff').hidden = false; }
-  if (p.priceUsd) { $('#pIntl').textContent = '€' + p.priceUsd + ' international price'; $('#pIntl').hidden = false; }
+  if (listOf(slug) > priceOf(slug)) { $('#pList').textContent = fmt(listOf(slug)); $('#pList').hidden = false; $('#pOff').textContent = 'Save ' + fmt(listOf(slug) - priceOf(slug)); $('#pOff').hidden = false; }
+  if (p.priceUsd > 0) { $('#pIntl').textContent = 'International price · €' + p.priceUsd; $('#pIntl').hidden = false; }
   $('#pTag').textContent = p.tag || ''; $('#pTag').hidden = !p.tag;
   $('#pRange').textContent = sizes.length ? 'EU ' + sizes[0] + '–' + sizes[sizes.length - 1] : '';
   $('#buyNow').textContent = sold ? 'Sold out' : 'Buy now · ' + fmt(priceOf(slug));
@@ -447,15 +448,23 @@ addEventListener('pageshow', e => { if (e.persisted) { cart = loadCart(); refres
 if (page === 'checkout') {
   const form = $('#coForm'); fillCharges();
   const area = () => el(form, 'area').value, lines = () => cart;
-  const draw = () => {
-    const l = lines(), sub = subtotal(), del = l.length ? BG.DELIVERY[area()] : 0;
-    $('#coLines').innerHTML = l.map(i => lineHTML(i, true)).join('');
-    $('#sSub').textContent = fmt(sub); $('#sDel').textContent = fmt(del); $('#sTot').textContent = fmt(sub + del); $('#sumTop').textContent = fmt(sub + del);
-    $('#submitBtn').textContent = 'Place order — ' + fmt(sub + del);
-    $('#coGrid').hidden = !l.length; $('#coEmpty').hidden = !!l.length;
+  const totals = () => {
+    const sub = subtotal(), del = cart.length ? BG.DELIVERY[area()] : 0;
+    $('#sSub').textContent = fmt(sub); $('#sDel').textContent = fmt(del); $('#sTot').textContent = fmt(sub + del);
+    $('#submitBtn').textContent = 'Place order · ' + fmt(sub + del);
+    $('#coGrid').hidden = !cart.length; $('#coEmpty').hidden = !!cart.length;
   };
-  onCartChange = draw; form.addEventListener('change', draw); draw();
-  $('#coLines').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const k = b.closest('.cl').dataset.k, a = b.dataset.act; a === 'inc' ? change(k, 1) : a === 'dec' ? change(k, -1) : removeLine(k); });
+  let open = '';
+  const draw = () => {
+    const f = document.activeElement, k = f && f.dataset.act && f.closest('.cl2') ? [f.closest('.cl2').dataset.k, f.dataset.act] : null;
+    $('#coLines').innerHTML = lines().map(i => lineHTML(i, i.k === open)).join(''); totals();
+    if (k) { const n = $$('.cl2').find(x => x.dataset.k === k[0]), b = n && $(`[data-act=${k[1]}]`, n); if (b) b.focus({ preventScroll: true }); }   // keep the keyboard focus on the same button
+  };
+  onCartChange = draw; form.addEventListener('change', totals); draw();
+  $('#coLines').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const k = b.closest('.cl2').dataset.k, a = b.dataset.act;
+    if (a === 'edit') { open = open === k ? '' : k; draw(); } else if (a === 'inc') change(k, 1); else if (a === 'dec') change(k, -1); else removeLine(k);
+  });
   if (cart.length) {
     T.ecom('view_cart', { value: subtotal(), items: itemsOf(cart) });
     /* begin_checkout fires when the page opens, before the customer has typed anything, so it carries user_data only when this visitor's details are already known (an order placed earlier in this tab); the later steps (add_shipping_info, add_payment_info) and the purchase always carry it. */
@@ -468,7 +477,7 @@ if (page === 'checkout') {
     e.preventDefault();
     if (sending || !cart.length) return;
     const bad = fields.firstInvalid();
-    if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (bad) { bad.focus({ preventScroll: true }); bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     sending = true; $('#submitBtn').disabled = true; $('#sendErr').hidden = true;
     const cust = custOf(form), order = buildOrder(form, 'landing', toOrderItems(lines()), area());
     /* Tracking must never hold up an order: both tracking steps run together and share one short time limit (1.2 s), then the order goes on. */
@@ -477,7 +486,7 @@ if (page === 'checkout') {
     order.tracking = await within(tbP, 0) || Object.assign({ event_id: 'purchase_' + order.id, user_agent: navigator.userAgent, page_url: location.href, referrer: document.referrer, attribution: T.attribution() }, T.ids());
     const res = await sendOrder(order);
     if (!res.ok) { sending = false; sendFailed(res); return; }
-    form.dataset.done = '1'; try { sessionStorage.removeItem('bg_lead'); } catch (e) {}
+    form.dataset.done = '1'; try { sessionStorage.removeItem('bg_lead'); sessionStorage.removeItem('bg_try'); } catch (e) {}
     const keep = Object.assign({}, order, { demo: !BG.ORDER_ENDPOINT }); delete keep.tracking;
     try { sessionStorage.setItem('bg_last_order', JSON.stringify(keep)); } catch (e) {}
     cart = []; persist();
@@ -510,12 +519,8 @@ if (page === 'thanks') {
   }
 }
 
-/* on a product page the floating WhatsApp button stays away while the size button is on screen (it covered it on small phones) */
-if (page === 'product' && 'IntersectionObserver' in window) new IntersectionObserver(es => document.body.classList.toggle('cta-vis', es[0].isIntersecting), { threshold: 0.01 }).observe($('#pick'));
-
-/* floating WhatsApp: pre-filled with what the visitor is looking at */
-const wa = $('#waFab');
-if (wa) wa.href = `https://wa.me/${BG.WHATSAPP}?text=` + encodeURIComponent('Hi Babyglee, I need help with: ' + document.title.replace(/\s*[—|-]\s*Babyglee.*$/, ''));
-document.addEventListener('click', e => { const a = e.target.closest('a[href*="wa.me"]'); if (a) T.push({ event: 'whatsapp_click', event_id: T.eventId('whatsapp'), event_source_url: location.href, external_id: T.ids().external_id, fbp: T.ids().fbp, fbc: T.ids().fbc, page_type: PAGE_TYPES[page] || 'info', link_location: a.id === 'waFab' ? 'floating_button' : 'page_link' }); });
+/* WhatsApp links in the page: pre-filled with the style the visitor is looking at (never with personal details) */
+$$('[data-wa]').forEach(a => { a.href = `https://wa.me/${BG.WHATSAPP}?text=` + encodeURIComponent(page === 'product' && PR[slugHere] ? 'Hi Babyglee, I need help with sizing: ' + nameOf(slugHere) : 'Hi Babyglee, I need help choosing a pair.'); });
+document.addEventListener('click', e => { const a = e.target.closest('a[href*="wa.me"]'); if (a) T.push({ event: 'whatsapp_click', event_id: T.eventId('whatsapp'), event_source_url: location.href, external_id: T.ids().external_id, fbp: T.ids().fbp, fbc: T.ids().fbc, page_type: PAGE_TYPES[page] || 'info', link_location: a.dataset.wa || 'page_link' }); });
 refresh();
 })();

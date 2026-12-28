@@ -33,7 +33,7 @@ All values are in **BDT**. Every event has a unique `event_id`.
 | `add_shipping_info` | name, phone, district and address are all valid | `shipping_tier`, customer data attached |
 | `add_payment_info` | order submitted | `payment_type: "Cash on Delivery"` |
 | `purchase` | order accepted | see below. Fires once per order: the order id is kept in sessionStorage and localStorage (`bg_purchased`) and is checked again right before the push, so a reload or a later visit sends nothing |
-| `size_guide_open`, `select_size`, `quick_add_open`, `whatsapp_click` | UX events | custom events (not GA4 recommended events) |
+| `size_guide_open`, `select_size`, `quick_add_open`, `whatsapp_click` | UX events | custom events (not GA4 recommended events); `whatsapp_click` has `link_location`: `sizing_help`, `collection_help` or `page_link` |
 
 **Item object** (GA4 format): `item_id` (SKU `BSTD-01-GREY`), `item_name`, `item_brand`, `item_category` (`Kids sneakers`),
 `item_category2` (`Bounce series`), `item_variant` (`Grey / EU 28`), `price` (selling price), `discount`, `quantity`, `index`,
@@ -64,7 +64,7 @@ The site hashes customer data **once**, in the browser, with SHA-256 (hex). No p
 | Data | Google (`user_data`) | Meta (`meta_user_data`) |
 |---|---|---|
 | Phone | E.164 with `+`, e.g. `+8801712345678`, then hashed (`sha256_phone_number`) | digits with country code, no `+`, e.g. `8801712345678`, then hashed (`ph`) |
-| Email | trimmed, lowercase, hashed (`sha256_email_address`) | same hash (`em`). Optional field on the form |
+| Email | trimmed, lowercase, hashed (`sha256_email_address`) | same hash (`em`). Not asked at checkout since 2026-12-29, so normally absent; older orders keep theirs |
 | Name | lowercase, hashed (`address.sha256_first_name`, `sha256_last_name`) | `fn`, `ln` (lowercase, no punctuation, hashed) |
 | Address | street hashed; `city`/`region` = district, `country` = `BD` | `ct` hashed, `country` = hash of `bd` |
 | Visitor | | `external_id` = hash of a first-party visitor ID (cookie `bg_uid` renewed on every visit, up to 2 years where the browser allows it, Chrome caps it at 400 days; a copy in localStorage restores it) |

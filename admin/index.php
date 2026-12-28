@@ -247,7 +247,7 @@ if ($isPost) {
         $cq = $pdo->prepare('SELECT images FROM products WHERE id = ?'); $cq->execute([$pid]);
         $curImgs = array_values(array_filter((array) (json_decode((string) $cq->fetchColumn(), true) ?: []), 'is_string'));
         $rm = array_map('strval', (array) ($_POST['remove_img'] ?? []));
-        $all = array_slice(array_merge(array_values(array_diff($curImgs, $rm)), $gal), 0, 6);
+        $all = array_slice(array_merge(array_values(array_diff($curImgs, $rm)), $gal), 0, 7);
         foreach (array_intersect($curImgs, $rm) as $gone) remove_upload($gone);
         $pdo->prepare('UPDATE products SET images = ? WHERE id = ?')->execute([json_encode($all), $pid]);
         go('p=products');
@@ -308,12 +308,12 @@ if ($isPost) {
 if ($page === 'export') {
     header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="babyglee-orders-' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['Order ID', 'Date', 'Status', 'Source', 'Name', 'Phone', 'Email', 'District', 'Address', 'Area', 'Items', 'Subtotal', 'Delivery', 'Total', 'UTM source', 'UTM medium', 'UTM campaign', 'UTM ad set', 'UTM ad', 'Campaign ID', 'Ad set ID', 'Ad ID', 'Placement', 'Site source', 'Device', 'OS', 'Browser', 'Country', 'Courier', 'Tracking code', 'Purchase cost', 'Note']);
+    fputcsv($out, ['Order ID', 'Date', 'Status', 'Source', 'Name', 'Phone', 'Email', 'District', 'Address', 'Area', 'Items', 'Subtotal', 'Delivery', 'Total', 'UTM source', 'UTM medium', 'UTM campaign', 'UTM ad set', 'UTM ad', 'Campaign ID', 'Ad set ID', 'Ad ID', 'Placement', 'Site source', 'Device', 'OS', 'Browser', 'Country', 'Courier', 'Tracking code', 'Purchase cost', 'Note', 'Shipping country']);
     $safe = fn($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : $v;   // stop spreadsheet formula injection
     foreach ($pdo->query('SELECT * FROM orders ORDER BY created_at DESC') as $o) {
         $items = implode(' | ', array_map(fn($i) => $i['product'] . ' EU ' . $i['size'] . ' x' . $i['qty'], json_decode((string) $o['items'], true) ?: []));
         $t = json_decode((string) $o['tracking'], true) ?: [];
-        fputcsv($out, array_map($safe, [$o['id'], $o['created_at'], $o['status'], $o['source'], $o['name'], $o['phone'], $o['email'], $o['district'], $o['address'], $o['area'], $items, $o['subtotal'], $o['delivery'], $o['total'], $t['utm_source'] ?? '', $t['utm_medium'] ?? '', $t['utm_campaign'] ?? '', $t['utm_term'] ?? '', $t['utm_content'] ?? '', $t['utm_id'] ?? '', $t['adset_id'] ?? '', $t['ad_id'] ?? '', $t['placement'] ?? '', $t['site_source'] ?? '', $t['device'] ?? '', $t['os'] ?? '', $t['browser'] ?? '', $t['country'] ?? '', $o['courier'], $o['tracking_code'], $o['cost'], $o['note']]));
+        fputcsv($out, array_map($safe, [$o['id'], $o['created_at'], $o['status'], $o['source'], $o['name'], $o['phone'], $o['email'], $o['district'], $o['address'], $o['area'], $items, $o['subtotal'], $o['delivery'], $o['total'], $t['utm_source'] ?? '', $t['utm_medium'] ?? '', $t['utm_campaign'] ?? '', $t['utm_term'] ?? '', $t['utm_content'] ?? '', $t['utm_id'] ?? '', $t['adset_id'] ?? '', $t['ad_id'] ?? '', $t['placement'] ?? '', $t['site_source'] ?? '', $t['device'] ?? '', $t['os'] ?? '', $t['browser'] ?? '', $t['country'] ?? '', $o['courier'], $o['tracking_code'], $o['cost'], $o['note'], 'Bangladesh']));
     }
     exit;
 }
@@ -668,7 +668,7 @@ if ($page === 'order') {
     if (!$isAdmin) $profitLine = '';
     $wa = 'https://wa.me/' . preg_replace('/\D/', '', $o['phone']) . '?text=' . rawurlencode('Hello ' . $o['name'] . ', this is Babyglee about your order #' . $o['id'] . '.');
     echo '<p><a href="index.php?p=orders">← Orders</a></p><div class="row"><h1>Order #' . h($o['id']) . '</h1>' . badge($o['status']) . '</div><div class="acts top-acts"><a class="btn sm" href="index.php?p=print&type=invoice&ids=' . h($o['id']) . '" target="_blank" rel="noopener">Print invoice (A4)</a><a class="btn sm ghost" href="index.php?p=print&type=sticker&ids=' . h($o['id']) . '" target="_blank" rel="noopener">Print sticker (3×4)</a></div><p class="mut">' . h(date('d M Y, h:i A', strtotime($o['created_at']))) . ' · from ' . h($o['source']) . ' page · ' . h($o['payment']) . '</p>
-    <div class="grid2"><section class="card"><h2>Customer</h2><p><b>' . h($o['name']) . '</b><br>' . h($o['phone']) . ($o['email'] ? '<br>' . h($o['email']) : '') . '</p><p>' . nl2br(h($o['address'])) . '<br>' . h($o['district']) . ' · ' . h($o['area']) . '</p>
+    <div class="grid2"><section class="card"><h2>Customer</h2><p><b>' . h($o['name']) . '</b><br>' . h($o['phone']) . ($o['email'] ? '<br>' . h($o['email']) : '') . '</p><p>' . nl2br(h($o['address'])) . '<br>' . h($o['district']) . ', Bangladesh · ' . h($o['area']) . '</p>
       <div class="acts"><a class="btn sm" href="tel:' . h($o['phone']) . '">Call</a><a class="btn sm wa" href="' . h($wa) . '" target="_blank" rel="noopener">WhatsApp</a></div>' . $histLine . '</section>
     <section class="card"><h2>Items</h2><table class="tbl">';
     foreach ($items as $i) echo '<tr><td>' . h($i['product']) . '<br><span class="mut">' . h($i['sku'] ?? '') . ' · EU ' . h($i['size']) . '</span></td><td>× ' . (int) $i['qty'] . '</td><td class="r">' . taka($i['qty'] * $i['price']) . '</td></tr>';
@@ -724,7 +724,7 @@ if ($page === 'product') {
     else foreach (BG_SIZES as $sz) $vars[$sz] = 0;
     $vrow = fn($sz, $q) => '<div class="vrow"><label>Size (EU)<input type="number" name="var_size[]" min="10" max="60" inputmode="numeric" value="' . h($sz) . '" required></label><label>Stock (pairs)<input type="number" name="var_stock[]" min="0" inputmode="numeric" value="' . h($q) . '"></label><button type="button" class="btn sm ghost" onclick="this.closest(\'.vrow\').remove()">Remove</button></div>';
     $extra = array_values(array_filter((array) (json_decode((string) ($v['images'] ?? '[]'), true) ?: []), 'is_string'));
-    $galleryHtml = '<fieldset><legend>More photos (optional, up to 6)</legend><p class="mut">Shown under the main photo on the website. Tick a photo to remove it.</p>' . ($extra ? '<div class="gal">' . implode('', array_map(fn($g) => '<label class="gi"><img src="../' . h($g) . '" alt=""><span><input type="checkbox" name="remove_img[]" value="' . h($g) . '"> Remove</span></label>', $extra)) . '</div>' : '') . '<input type="file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple></fieldset>';
+    $galleryHtml = '<fieldset><legend>More photos (optional, up to 7)</legend><p class="mut">Shown under the main photo on the website. Tick a photo to remove it.</p>' . ($extra ? '<div class="gal">' . implode('', array_map(fn($g) => '<label class="gi"><img src="../' . h($g) . '" alt=""><span><input type="checkbox" name="remove_img[]" value="' . h($g) . '"> Remove</span></label>', $extra)) . '</div>' : '') . '<input type="file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple></fieldset>';
     $track = !empty($v['track_stock']);
     $varHtml = '<fieldset><legend>Sizes (variations) and stock</legend><p class="mut">One row per size you sell. Add or remove sizes as you like.</p><div id="vrows">' . implode('', array_map($vrow, array_keys($vars), $vars)) . '</div>
       <template id="vtpl">' . $vrow('', 0) . '</template><button type="button" class="btn sm ghost" onclick="document.getElementById(\'vrows\').appendChild(document.getElementById(\'vtpl\').content.cloneNode(true))">+ Add a size</button>
