@@ -8,14 +8,14 @@ body{background:#fff;color:var(--ink)}
 .pv-note{background:var(--ink);color:#fff;text-align:center;font-size:.78rem;font-weight:600;padding:6px 12px}
 .pv-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1050px;margin:auto;padding:4px 16px}
 .pv-hdr img{display:block;width:74px;height:auto}
-.pv-hdr nav{display:flex;align-items:center;gap:8px}
-.pv-hdr nav>*{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:0;border-radius:40px;background:none;color:var(--ink);font:inherit;font-size:.94rem;font-weight:700;cursor:pointer;text-decoration:none}
-.pv-hdr .bag{background:var(--teal-l)}
+.pv-hdr nav{display:flex;align-items:center;gap:2px}
+.pv-hdr nav>*{display:inline-flex;align-items:center;min-height:44px;padding:0 9px;border:0;border-radius:40px;background:none;color:var(--ink);font:inherit;font-size:.94rem;font-weight:700;cursor:pointer;text-decoration:none}
+.pv-hdr .bag{padding:0 14px;background:var(--teal-l)}
 .pv-hdr .bag i{font-style:normal;margin-left:5px}
 .pv-ftr{border-top:1px solid var(--line);margin-top:28px;padding:18px 16px 24px;text-align:center;font-size:.88rem;color:var(--mut)}
 .pv-ftr a{display:inline-block;padding:10px 8px;color:var(--ink);font-weight:600;text-decoration:underline}
 /* product page */
-.pdp{max-width:1050px;margin:auto}
+.pdp{max-width:1050px;margin:auto;padding:0}
 .pdp[hidden],.pv-bar[hidden]{display:none}
 .g{position:relative;background:#15120f;overflow:hidden}
 .g-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -51,5 +51,28 @@ body{background:#fff;color:var(--ink)}
 #pvGrid{grid-template-columns:repeat(5,1fr);gap:8px}
 .info details{border-radius:0;border-width:1px 0 0;margin:0;padding:0;background:none;box-shadow:none}
 .progress li.done{margin:0;box-shadow:none}
+/* home, product grid, reviews */
+.pv-hero{display:block;margin:4px 16px 0;border-radius:24px;overflow:hidden;background:var(--cream);color:var(--ink);text-decoration:none}
+.pv-hero img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.pv-hero>div{padding:18px 20px 20px}.kick{font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.pv-hero h1{font-size:2rem;letter-spacing:-.04em;line-height:1.05;margin:6px 0}.pv-hero p{margin:0 0 14px;color:var(--mut)}
+.pv-pad{margin:16px 16px 0}
+.pv-sec{padding:26px 16px 0;scroll-margin-top:8px}.pv-sec[hidden]{display:none}
+.pv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.pv-head h2{font-size:1.4rem;letter-spacing:-.03em;margin:0}
+.pv-head>span{background:var(--teal-l);border-radius:20px;padding:4px 11px;font-size:.84rem;font-weight:700;white-space:nowrap}.pv-head>span[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.card{display:block;min-width:0;color:var(--ink);text-decoration:none;line-height:1.35}
+.card img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:var(--teal-xl);border-radius:18px;padding:8px;margin-bottom:8px}.card.photo img{object-fit:cover;padding:0}
+.card b,.card small,.c-p{display:block}.c-p{font-weight:700}.c-p s{color:var(--mut);font-weight:500;font-size:.88rem;margin-left:3px}.card small{color:var(--mut)}
+.rvs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}.rvs::-webkit-scrollbar{display:none}
+.rvs figure{flex:0 0 78%;scroll-snap-align:start;margin:0;padding:16px;background:var(--teal-xl);border-radius:18px;display:flex;flex-direction:column;gap:8px}
+.rvs blockquote{margin:0;font-size:.98rem}.rvs figcaption{margin-top:auto;font-size:.88rem;font-weight:700;color:var(--mut)}.rvs img{width:100%;border-radius:12px;max-height:320px;object-fit:cover;object-position:top}
+.pv-back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;color:var(--teal);font-weight:700;text-decoration:none}
+/* size guide: the whole chart fits a 320px screen; sizes this style does not have are greyed */
+.sz-alt{margin:12px 0 4px}.sz-alt>p{color:#9a3415;font-weight:700;margin:0 0 12px}
+.tbl{min-width:0;table-layout:fixed;font-size:.88rem}.tbl th,.tbl td{padding:8px 3px}.tbl tr.na td{opacity:.4}
+.g.solo{background:var(--teal-xl)}.g.solo .g-track img{object-fit:contain;padding:14px}
+.pv-hdr nav>*{white-space:nowrap}
+@media(max-width:350px){.pv-hdr nav>*{padding:0 7px;font-size:.86rem}.pv-hdr img{width:62px}}
 /* on a computer the page is one phone-wide column, like the shop */
 @media(min-width:480px){.pv-bar{left:var(--edge);right:var(--edge)}}
