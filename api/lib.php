@@ -45,7 +45,8 @@ function migrate(PDO $pdo, bool $sqlite): void {
     $eng = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     $ver = 0;
     try { $ver = (int) $pdo->query("SELECT v FROM settings WHERE k = 'schema_version'")->fetchColumn(); } catch (Throwable $e) { /* first run */ }
-    if ($ver >= 16) return;
+    if ($ver >= 17) return;
+    if ($ver === 16) { migrate_17($pdo); return; }
     if ($ver === 15) { migrate_16($pdo); return; }
     if ($ver === 14) { migrate_15($pdo); return; }
     if ($ver === 13) { migrate_14($pdo); return; }   // only the new steps: the older ones would put back names and prices changed in the admin
@@ -217,6 +218,24 @@ function migrate_16(PDO $pdo): void {
         } catch (Throwable $e) { error_log('Babyglee migration 16: ' . $e->getMessage()); }
     }
     set_setting('schema_version', '16');
+    migrate_17($pdo);
+}
+
+/* version 17: prices confirmed by the owner (Macaw regular price 3,000; international price EUR 75 for Macaw, EUR 45 for Bounce) and the front view as the first Grey photo.
+   Runs once, and only where the value from before is still there: anything set in Admin > Products is kept. */
+function migrate_17(PDO $pdo): void {
+    try {
+        $pdo->exec("UPDATE products SET list_price = 3000 WHERE slug = 'macaw-series' AND list_price = price AND price < 3000");
+        $pdo->exec("UPDATE products SET price_usd = 75 WHERE slug = 'macaw-series' AND price_usd = 0");
+        $pdo->exec("UPDATE products SET price_usd = 45 WHERE slug IN ('bounce-blue-beige', 'bounce-grey', 'bounce-navy-brown', 'bounce-black', 'bounce-sky-blue') AND price_usd = 35");
+        $old = 'img/grey-01-outsole-and-front.webp'; $new = 'img/grey-02-front-pair.webp';
+        $q = $pdo->prepare("SELECT images FROM products WHERE slug = 'bounce-grey' AND img = ?"); $q->execute([$old]);
+        $cur = $q->fetchColumn(); $cur = $cur === false ? [] : (array) (json_decode((string) $cur, true) ?: []);
+        if (in_array($new, $cur, true)) {   // the two photos change places, the others stay where they are
+            $pdo->prepare("UPDATE products SET img = ?, images = ? WHERE slug = 'bounce-grey'")->execute([$new, json_encode(array_map(fn($u) => $u === $new ? $old : $u, $cur))]);
+        }
+    } catch (Throwable $e) { error_log('Babyglee migration 17: ' . $e->getMessage()); }
+    set_setting('schema_version', '17');
 }
 
 function now(): string { return date('Y-m-d H:i:s'); }

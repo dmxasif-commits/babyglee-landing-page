@@ -298,8 +298,10 @@ const count = () => cart.reduce((a, i) => a + i.qty, 0);
 const subtotal = () => cart.reduce((a, i) => a + i.qty * priceOf(i.slug), 0);
 const toOrderItems = list => list.map(i => ({ product: PR[i.slug].title, slug: i.slug, size: i.size, qty: i.qty, price: priceOf(i.slug) }));
 
-/* Checkout: one short line for each pair; Edit opens quantity, remove and "add another pair". */
-const lineHTML = (i, open) => `<div class="cl2" data-k="${esc(i.k)}"><img src="${esc(imgsOf(i.slug)[0])}" alt="" width="56" height="42"><div><b>${esc(nameOf(i.slug))}</b><small>EU ${i.size} · Qty ${i.qty}</small></div><b class="cl2-p">${fmt(i.qty * priceOf(i.slug))}</b><button type="button" class="cl2-e" data-act="edit" aria-expanded="${open}" aria-label="Edit ${esc(nameOf(i.slug))}, EU ${i.size}">${open ? 'Done' : 'Edit'}</button>
+/* Checkout: one short line for each pair, with its size as a menu; Edit opens quantity, remove and "add another pair". */
+const sizeMenu = i => { const z = sizesOf(i.slug) || [], out = outOf(i.slug), all = z.includes(+i.size) ? z : [+i.size, ...z];
+  return `<select class="cl2-s" data-act="size" aria-label="Size of ${esc(nameOf(i.slug))}">${all.map(n => { const no = out.includes(n) || !z.includes(n); return `<option value="${n}"${n === +i.size ? ' selected' : ''}${no ? ' disabled' : ''}>EU ${n}${no ? ' (sold out)' : ''}</option>`; }).join('')}</select>`; };
+const lineHTML = (i, open) => `<div class="cl2" data-k="${esc(i.k)}"><img src="${esc(imgsOf(i.slug)[0])}" alt="" width="56" height="42"><div><b>${esc(nameOf(i.slug))}</b><span class="cl2-m">${sizeMenu(i)}<small>Qty ${i.qty}</small></span></div><b class="cl2-p">${fmt(i.qty * priceOf(i.slug))}</b><button type="button" class="cl2-e" data-act="edit" aria-expanded="${open}" aria-label="Edit ${esc(nameOf(i.slug))}, EU ${i.size}">${open ? 'Done' : 'Edit'}</button>
   ${open ? `<div class="cl2-x"><div class="qty"><button type="button" data-act="dec" aria-label="Decrease quantity">−</button><output>${i.qty}</output><button type="button" data-act="inc" aria-label="Increase quantity"${i.qty >= 10 ? ' disabled' : ''}>+</button></div><button type="button" class="rm" data-act="rm">Remove</button><a href="index.html#shop">Add another pair</a></div>` : ''}</div>`;
 
 let onCartChange = () => {};
@@ -319,6 +321,15 @@ function removeLine(k) {
   const i = cart.find(x => x.k === k); if (!i) return;
   T.ecom('remove_from_cart', { value: priceOf(i.slug) * i.qty, items: [T.item(i.slug, { size: i.size, qty: i.qty })] });
   cart = cart.filter(x => x !== i); persist(); refresh();
+}
+/* Checkout: another size for a pair already in the bag. Not a new add_to_cart: the pair was counted when it was added. Returns the line's new key, or '' when nothing changed. */
+function changeSize(k, eu) {
+  const i = cart.find(x => x.k === k); if (!i || +i.size === eu || !(sizesOf(i.slug) || []).includes(eu) || outOf(i.slug).includes(eu)) return '';
+  const nk = i.slug + '|' + eu, same = cart.find(x => x.k === nk);
+  if (same && same.qty + i.qty > 10) return '';
+  if (same) { same.qty += i.qty; cart = cart.filter(x => x !== i); } else { i.size = eu; i.k = nk; }
+  persist(); refresh(); T.push({ event: 'select_size', item_id: PR[i.slug].sku, size: 'EU ' + eu });
+  return nk;
 }
 /* Adds pairs (at most 10 of one size). Returns how many were really added; the event reports only those. */
 function addToCart(slug, size, qty, extra) {
@@ -461,8 +472,17 @@ if (page === 'checkout') {
     if (k) { const n = $$('.cl2').find(x => x.dataset.k === k[0]), b = n && $(`[data-act=${k[1]}]`, n); if (b) b.focus({ preventScroll: true }); }   // keep the keyboard focus on the same button
   };
   onCartChange = draw; form.addEventListener('change', totals); draw();
+  $('#coLines').addEventListener('change', e => {
+    if (e.target.dataset.act !== 'size') return;
+    const eu = +e.target.value, old = e.target.closest('.cl2').dataset.k, was = cart.length, nk = changeSize(old, eu), say = $('#coMsg');
+    if (!nk) { draw(); say.textContent = `You can order at most 10 pairs of one size. Your bag already has EU ${eu}.`; return; }
+    if (open === old) { open = nk; draw(); }
+    say.textContent = cart.length < was ? `Both lines are now one: EU ${eu}.` : `Size changed to EU ${eu}.`;
+    const n = $$('.cl2').find(x => x.dataset.k === nk); if (n) $('.cl2-s', n).focus({ preventScroll: true });
+    $('#sendErr').hidden = true; form.dispatchEvent(new Event('change'));   // an incomplete order is saved with the new size
+  });
   $('#coLines').addEventListener('click', e => {
-    const b = e.target.closest('[data-act]'); if (!b) return; const k = b.closest('.cl2').dataset.k, a = b.dataset.act;
+    const b = e.target.closest('button[data-act]'); if (!b) return; $('#coMsg').textContent = ''; const k = b.closest('.cl2').dataset.k, a = b.dataset.act;
     if (a === 'edit') { open = open === k ? '' : k; draw(); } else if (a === 'inc') change(k, 1); else if (a === 'dec') change(k, -1); else removeLine(k);
   });
   if (cart.length) {

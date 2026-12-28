@@ -20,8 +20,8 @@ window.BG_PRODUCTS = {
   "color": "Macaw Series",
   "colorHex": "#2f5fae",
   "price": 2190,
-  "listPrice": 2190,
-  "priceUsd": 0,
+  "listPrice": 3000,
+  "priceUsd": 75,
   "sizes": [
    26,
    27,
@@ -50,7 +50,7 @@ window.BG_PRODUCTS = {
   "colorHex": "#3d7fa5",
   "price": 1290,
   "listPrice": 1800,
-  "priceUsd": 35,
+  "priceUsd": 45,
   "sizes": [
    21,
    22,
@@ -75,11 +75,11 @@ window.BG_PRODUCTS = {
  "bounce-grey": {
   "title": "Sneaker – Charcoal Grey",
   "name": "Charcoal Grey",
-  "img": "img/grey-01-outsole-and-front.webp",
+  "img": "img/grey-02-front-pair.webp",
   "images": [
-   "img/grey-01-outsole-and-front.webp",
-   "img/grey-on-foot.webp",
    "img/grey-02-front-pair.webp",
+   "img/grey-on-foot.webp",
+   "img/grey-01-outsole-and-front.webp",
    "img/grey-03-top-and-side.webp",
    "img/grey-04-side-pair.webp"
   ],
@@ -90,7 +90,7 @@ window.BG_PRODUCTS = {
   "colorHex": "#8a9096",
   "price": 1290,
   "listPrice": 1800,
-  "priceUsd": 35,
+  "priceUsd": 45,
   "sizes": [
    21,
    22,
@@ -131,7 +131,7 @@ window.BG_PRODUCTS = {
   "colorHex": "#26335a",
   "price": 1290,
   "listPrice": 1800,
-  "priceUsd": 35,
+  "priceUsd": 45,
   "sizes": [
    21,
    22,
@@ -172,7 +172,7 @@ window.BG_PRODUCTS = {
   "colorHex": "#262626",
   "price": 1290,
   "listPrice": 1800,
-  "priceUsd": 35,
+  "priceUsd": 45,
   "sizes": [
    21,
    22,
@@ -212,7 +212,7 @@ window.BG_PRODUCTS = {
   "colorHex": "#3fb4e8",
   "price": 1800,
   "listPrice": 1800,
-  "priceUsd": 35,
+  "priceUsd": 45,
   "sizes": [
    21,
    22,

@@ -5,7 +5,7 @@ import hashlib, json, pathlib, re
 OUT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://shop.babygleebd.com/"  # the live address, used for the picture and link that Facebook shows when a page is shared
 PRICE, LIST = 1290, 1800
-PRICE_INTL = 35  # international price in euro, no discount (the field and JSON key keep the old name "priceUsd")
+PRICE_INTL = 45  # international price in euro, no discount (the field and JSON key keep the old name "priceUsd")
 WA = "8801974974973"
 PHONE_DISPLAY = "+880 1974-974973"
 PHONE_TEL = "+8801974974973"
@@ -17,9 +17,9 @@ PARTNERS = [("ToguMogu", "togumogu"), ("Shishu Poribohon", "shishu-poribohon"), 
 PRODUCTS = [
     # Exclusive Macaw Series: first in the list, photo-based (boxed set), its own price and sizes (EU 26-30). Prices follow the main store listing.
     dict(key="macaw", slug="macaw-series", img="macaw-1", hero_img="macaw-hero", photo=True, gallery=["macaw-1", "macaw-on-foot", "macaw-2", "macaw-3", "macaw-4", "macaw-5", "macaw-6", "macaw-7"], name="Macaw Series", short="Macaw Series", color="#2f5fae",
-         price=2190, list=2190, usd=0, sizes=list(range(26, 31)), sku="BMAC-01-MACAW", tag="New · Exclusive"),
+         price=2190, list=3000, usd=75, sizes=list(range(26, 31)), sku="BMAC-01-MACAW", tag="New · Exclusive"),
     dict(key="blue-beige", slug="bounce-blue-beige", img="blue-beige-01-angled-pair", hero_img="blue-beige", gallery=["blue-beige-01-angled-pair", "blue-beige-on-foot", "blue-beige-02-front-pair", "blue-beige-03-front-and-side", "blue-beige-04-top-and-side"], name="Blue & Beige", short="Blue & Beige", color="#3d7fa5"),
-    dict(key="grey", slug="bounce-grey", img="grey-01-outsole-and-front", hero_img="grey", gallery=["grey-01-outsole-and-front", "grey-on-foot", "grey-02-front-pair", "grey-03-top-and-side", "grey-04-side-pair"], name="Charcoal Grey", short="Charcoal Grey", color="#8a9096"),
+    dict(key="grey", slug="bounce-grey", img="grey-02-front-pair", hero_img="grey", gallery=["grey-02-front-pair", "grey-on-foot", "grey-01-outsole-and-front", "grey-03-top-and-side", "grey-04-side-pair"], name="Charcoal Grey", short="Charcoal Grey", color="#8a9096"),
     dict(key="navy-brown", slug="bounce-navy-brown", img="navy-01-angled-pair", hero_img="navy-brown", gallery=["navy-01-angled-pair", "navy-on-foot", "navy-02-outsole-and-front", "navy-03-front-pair", "navy-04-rear-quarter-pair", "navy-05-side-pair"], name="Dark Navy", short="Dark Navy", color="#26335a"),
     dict(key="black", slug="bounce-black", img="black-01-angled-pair", hero_img="black", gallery=["black-01-angled-pair", "black-on-foot", "black-02-upper-detail", "black-03-outsole-and-front", "black-04-side-pair", "black-05-top-and-side"], name="Black", short="Black", color="#262626"),
     dict(key="sky-blue", slug="bounce-sky-blue", img="multi-color-01-front-pair", hero_img="sky-blue-yellow", gallery=["multi-color-01-front-pair", "multi-color-on-foot", "multi-color-02-angled-pair", "multi-color-03-side-profile", "multi-color-04-front-and-side"], name="Multi Color", short="Multi Color", color="#3fb4e8", price=1800, list=1800),   # Multi Color: full price, no discount
@@ -399,7 +399,7 @@ def page_checkout():
     h += header()
     h += f"""<section class="co"><h1>Checkout</h1>
   <div class="empty-state" id="coEmpty" hidden><span class="okc">{ic("bag")}</span><h3>Your bag is empty</h3><p>Choose your pairs first, then come back to check out.</p><a class="btn" href="index.html#shop">Choose your pair</a></div>
-  <div id="coGrid"><div id="coLines" aria-label="Your bag"></div>
+  <div id="coGrid"><div id="coLines" aria-label="Your bag"></div><p class="co-msg" id="coMsg" role="status"></p>
     <form id="coForm" novalidate data-clarity-mask="true">
       {contact_fields()}
       <dl class="tots"><div><dt>Subtotal</dt><dd id="sSub"></dd></div><div><dt>Delivery</dt><dd id="sDel"></dd></div><div class="tot"><dt>Total (Cash on Delivery)</dt><dd id="sTot"></dd></div></dl>

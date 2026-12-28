@@ -2,7 +2,7 @@
 window.BG = {
   WHATSAPP: '8801974974973',          // floating WhatsApp button + support links
   PRICE: 1290,                        // selling price (BDT)
-  PRICE_USD: 35,                      // display only: international price in euro (€), no discount; the key keeps its old name
+  PRICE_USD: 45,                      // display only: international price in euro (€), no discount; the key keeps its old name
   LIST_PRICE: 1800,                   // crossed-out price (BDT)
   REVIEWS_LABEL: '500+ reviews',      // review count line on the product cards (empty = hidden)
   DELIVERY: { dhaka: 60, outside: 120 }, // fallback only; the live values come from Admin → Settings
