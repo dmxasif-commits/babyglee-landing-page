@@ -30,6 +30,13 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-29: On-foot photo as the second photo of every style (BG07)
+- Backup of the live site before the change: `backups/site-2026-12-29-before-on-foot-photos.zip`.
+- New photos `img/<style>-on-foot.webp` (1200 x 900) for the six styles. They are AI-made, compared with the real product photos; the real shoe stays photo 1 and no existing photo is removed.
+- Database step 16 (runs once) adds them; afterwards they are managed in Admin > Products > More photos.
+- The white photo dots on the Macaw page have a dark outline, so they show on the light photo.
+- Files: `img/`, `api/lib.php`, `assets/shop.css`, `tools/build.py`, `assets/products.js`, all pages (new CSS version).
+
 ### 2026-12-29: Shorter checkout, new product copy, no floating WhatsApp (brief BG06)
 - Backup of the live site before the change: `backups/site-2026-12-29-before-short-checkout.zip`.
 - **Checkout:** one heading, one line per pair (Edit opens quantity, remove, add another pair), then name, mobile, district, address, delivery charge. Item, name and phone fit on the first 360 x 740 screen. Email and country are no longer asked. Short footer, no WhatsApp on this page.

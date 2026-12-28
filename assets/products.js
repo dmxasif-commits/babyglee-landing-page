@@ -6,6 +6,7 @@ window.BG_PRODUCTS = {
   "img": "img/macaw-1.webp",
   "images": [
    "img/macaw-1.webp",
+   "img/macaw-on-foot.webp",
    "img/macaw-2.webp",
    "img/macaw-3.webp",
    "img/macaw-4.webp",
@@ -37,6 +38,7 @@ window.BG_PRODUCTS = {
   "img": "img/blue-beige-01-angled-pair.webp",
   "images": [
    "img/blue-beige-01-angled-pair.webp",
+   "img/blue-beige-on-foot.webp",
    "img/blue-beige-02-front-pair.webp",
    "img/blue-beige-03-front-and-side.webp",
    "img/blue-beige-04-top-and-side.webp"
@@ -76,6 +78,7 @@ window.BG_PRODUCTS = {
   "img": "img/grey-01-outsole-and-front.webp",
   "images": [
    "img/grey-01-outsole-and-front.webp",
+   "img/grey-on-foot.webp",
    "img/grey-02-front-pair.webp",
    "img/grey-03-top-and-side.webp",
    "img/grey-04-side-pair.webp"
@@ -115,6 +118,7 @@ window.BG_PRODUCTS = {
   "img": "img/navy-01-angled-pair.webp",
   "images": [
    "img/navy-01-angled-pair.webp",
+   "img/navy-on-foot.webp",
    "img/navy-02-outsole-and-front.webp",
    "img/navy-03-front-pair.webp",
    "img/navy-04-rear-quarter-pair.webp",
@@ -155,6 +159,7 @@ window.BG_PRODUCTS = {
   "img": "img/black-01-angled-pair.webp",
   "images": [
    "img/black-01-angled-pair.webp",
+   "img/black-on-foot.webp",
    "img/black-02-upper-detail.webp",
    "img/black-03-outsole-and-front.webp",
    "img/black-04-side-pair.webp",
@@ -195,6 +200,7 @@ window.BG_PRODUCTS = {
   "img": "img/multi-color-01-front-pair.webp",
   "images": [
    "img/multi-color-01-front-pair.webp",
+   "img/multi-color-on-foot.webp",
    "img/multi-color-02-angled-pair.webp",
    "img/multi-color-03-side-profile.webp",
    "img/multi-color-04-front-and-side.webp"
