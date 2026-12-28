@@ -76,3 +76,4 @@ body{background:#fff;color:var(--ink)}
 @media(max-width:350px){.pv-hdr nav>*{padding:0 7px;font-size:.86rem}.pv-hdr img{width:62px}}
 /* on a computer the page is one phone-wide column, like the shop */
 @media(min-width:480px){.pv-bar{left:var(--edge);right:var(--edge)}}
+.g.light{background:var(--teal-xl)}.g.light .g-dots i{background:rgba(0,0,0,.28)}.g.light .g-dots i.on{background:var(--teal)}

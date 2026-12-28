@@ -29,6 +29,12 @@ See `CLAUDE.md`: record every change below, back up before changing, mobile firs
 
 ## Changelog
 
+### 2026-12-28: BG04 preview: more photos for the five Bounce styles
+- Backup of the live site before the change: `backups/site-2026-12-28-before-bg04-photos.zip`.
+- Blue & Beige, Dark Navy and Black now have 3 photos each, Multi Color 4 and Charcoal Grey 5 (before: one each). They are Babyglee's own product photos, cropped to 1200x900.
+- A style that gets its own gallery in the admin shows that gallery instead. Product cards and the bag keep the cut-out photo.
+- Files: `preview/img/` (new), `preview/setup.js`, `preview/product.js`, `preview/shop.js`, `preview/style.css`, `tools/build.py`. The live pages are unchanged.
+
 ### 2026-12-28: BG04 preview: home page, all six styles and fixes from the owner's review
 - Backup of the live site before the change: `backups/site-2026-12-28-before-bg04-home.zip`.
 - `/preview/` is now a home page (Macaw banner, all six styles, customer reviews); each style has its own page: `macaw`, `multi-color`, `grey`, `blue-beige`, `navy`, `black` (`.html`).
