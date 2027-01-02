@@ -380,7 +380,7 @@ def page_product(name, p=None):
   </section></div>
 <section class="sec" id="gone" hidden><div class="wrap narrow"><h1>This style is not available right now</h1><p>Please choose another style below, or message us on WhatsApp and we will help you choose.</p></div></section>
 {REVIEWS}<section class="pv-sec"><div class="pv-head"><h2>More styles</h2></div><div class="grid" data-grid="self"></div></section>
-<div class="pv-bar" id="buyBar"><div><button type="button" class="btn ghost" id="addBag">Add to bag</button><button type="button" class="btn" id="buyNow">Buy now</button></div></div>
+<div class="pv-bar" id="buyBar"><p class="bg-assurance">Cash on delivery · 72-hour exchange (charges apply)</p><div><button type="button" class="btn ghost" id="addBag">Add to bag</button><button type="button" class="btn" id="buyNow">Buy now</button></div></div>
 """
     sheets = f"""<div class="sheet-wrap" id="pickSheet" hidden><div class="sheet-scrim" data-close></div>
   <section class="sheet pick-sheet" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><header><h3 id="pkTitle">Select size (EU)</h3>{sheet_close()}</header>

@@ -121,3 +121,17 @@ body{background:#fff;color:var(--ink)}
 /* checkout: the size of each pair is a menu */
 .cl2-m{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:2px}.cl2-s{min-height:44px;max-width:100%;padding:0 6px;border:1px solid #9fc4c4;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:700}.cl2-m small{white-space:nowrap}
 .co-msg{margin:6px 0 0;font-size:.9rem;font-weight:700;color:var(--teal)}.co-msg:empty{display:none}
+
+/* Shop product controls */
+.bg-sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:8px;margin:10px 0}
+.bg-size{min-width:0;min-height:44px;padding:0 4px;color:var(--ink);border:1px solid #98b8b6;background:#fff;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.bg-size[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+.bg-size:disabled{color:#767676;text-decoration:line-through;background:#f3f3f3;cursor:default}
+.bg-enlarge,.bg-zoom button{position:absolute;right:10px;top:10px;background:#fff;color:var(--ink);border:1px solid #c3d5d5;border-radius:22px;font:inherit;font-size:14px;font-weight:700;padding:0 13px;min-height:44px;z-index:2;cursor:pointer}
+.g-track img{cursor:zoom-in}
+dialog.bg-zoom{margin:auto;padding:0;border:0;border-radius:16px;max-width:96vw;width:960px;overflow:hidden;background:#fff}
+.bg-zoom::backdrop{background:rgba(8,29,34,.8)}
+.bg-zoom div{overflow:auto;max-height:84vh;overscroll-behavior:contain}
+.bg-zoom img{display:block;width:180%;max-width:none;height:auto;cursor:zoom-out}
+.pv-bar .bg-assurance{text-align:center;font-size:12px;line-height:1.35;color:var(--ink);margin:0 0 6px}
+.has-bar .ftr-bottom{padding-bottom:calc(138px + env(safe-area-inset-bottom))!important}

@@ -328,7 +328,7 @@ function changeSize(k, eu) {
   const nk = i.slug + '|' + eu, same = cart.find(x => x.k === nk);
   if (same && same.qty + i.qty > 10) return '';
   if (same) { same.qty += i.qty; cart = cart.filter(x => x !== i); } else { i.size = eu; i.k = nk; }
-  persist(); refresh(); T.push({ event: 'select_size', item_id: PR[i.slug].sku, size: 'EU ' + eu });
+  persist(); refresh(); T.push({ event: 'select_size', event_id: T.eventId('select_size'), item_id: PR[i.slug].sku, size: 'EU ' + eu });
   return nk;
 }
 /* Adds pairs (at most 10 of one size). Returns how many were really added; the event reports only those. */
@@ -400,16 +400,52 @@ if (page === 'product' && PR[slugHere]) {
   track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true }); sync(); dots.hidden = ims.length < 2;
   if (ims.length < 2) $('.g').classList.add('solo'); else if (slug !== 'macaw-series') $('.g').classList.add('light');   // one photo = usually a cut-out: show it whole
 
+  // Keep native swipe navigation. A tap opens a scrollable full-resolution view.
+  if (ims.length && typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+    const zoom = document.createElement('dialog');
+    zoom.className = 'bg-zoom';
+    zoom.setAttribute('aria-label', 'Enlarged product photo');
+    zoom.innerHTML = '<button type="button" aria-label="Close photo" autofocus>Close ×</button><div tabindex="0"><img alt=""></div>';
+    document.body.append(zoom);
+    const box = $('div', zoom), image = $('img', zoom);
+    const showPhoto = im => {
+      image.src = im.currentSrc || im.src; image.alt = im.alt;
+      zoom.showModal();
+      box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+      box.scrollTop = (box.scrollHeight - box.clientHeight) / 2;
+    };
+    $('button', zoom).onclick = () => zoom.close();
+    zoom.onclick = e => { if (e.target === zoom || e.target === image) zoom.close(); };
+    track.addEventListener('click', e => { if (e.target.tagName === 'IMG') showPhoto(e.target); });
+    const enlarge = document.createElement('button');
+    enlarge.type = 'button'; enlarge.className = 'bg-enlarge'; enlarge.textContent = 'Zoom +';
+    enlarge.onclick = () => showPhoto(track.children[Math.round(track.scrollLeft / Math.max(1,track.clientWidth))] || track.firstElementChild);
+    track.after(enlarge);
+  }
+
   /* size */
   const pick = $('#pickSheet'), added = $('#addedPop');
   $('#pkGrid').innerHTML = sizes.map(n => { const o = out.includes(n); return `<button type="button" class="pk-chip${low[n] ? ' low' : ''}${o ? ' out' : ''}" data-eu="${n}"${o ? ' disabled' : ''}>${n}${o ? '<small>sold out</small>' : ''}</button>`; }).join('');
+  const inline = document.createElement('div');
+  inline.className = 'bg-sizes'; inline.setAttribute('role','group'); inline.setAttribute('aria-label','EU shoe size');
+  if (!sold) {
+    inline.innerHTML = $('#pkGrid').innerHTML;
+    for (const b of inline.children) {
+      b.className = 'bg-size'; b.textContent = b.dataset.eu;
+      b.setAttribute('aria-label','EU ' + b.dataset.eu + (b.disabled ? ', sold out' : ''));
+      b.setAttribute('aria-pressed','false');
+      b.onclick = () => { want = ''; choose(+b.dataset.eu); };
+    }
+    $('#pick').after(inline);
+  }
   const openPick = w => { want = w; openSheet(pick); };
   const choose = eu => {
     if (!sizes.includes(eu) || out.includes(eu)) { $('#pMsg').textContent = `EU ${eu} is not available in this style. Message us on WhatsApp and we will help.`; return; }
-    if (size !== eu) T.push({ event: 'select_size', item_id: p.sku, size: 'EU ' + eu });
+    if (size !== eu) T.push({ event: 'select_size', event_id: T.eventId('select_size'), item_id: p.sku, size: 'EU ' + eu });
     size = eu; $('#pMsg').textContent = '';
     $('#pickT').textContent = 'Size: EU ' + eu; $('#pickS').textContent = 'Change'; $('#pick').classList.add('has');
     $$('.pk-chip', pick).forEach(b => b.classList.toggle('on', +b.dataset.eu === eu));
+    for (const b of inline.children) b.setAttribute('aria-pressed', String(+b.dataset.eu === eu));
     const w = want; want = ''; closeSheet(pick);
     if (w) act(w);   // the customer already tapped "Buy now" or "Add to bag": carry on without a second tap
   };
