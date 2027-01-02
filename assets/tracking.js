@@ -170,13 +170,8 @@
   })();
 
   /* ---------- GTM loader (set GTM_ID in assets/config.js; GTM_SRC optional first-party/server-side loader URL) ---------- */
-  /* Started only on the real shop domain (babygleebd.com and its subdomains). Everything else (localhost, 127.x, *.local, staging, preview links such as
-     fiverr.com, *.github.io, raw IP addresses) is a test host: no GTM, no Pixel, no GA4, so testing never reaches the live dataset.
-     Add ?bggtm=1 to a URL to start it there on purpose (remembered for the browser tab). If the shop ever moves to another domain, add it to PROD_HOST. */
-  var PROD_HOST = /(^|\.)babygleebd\.com$/i;
-  var devHost = !PROD_HOST.test(location.hostname);
-  if (devHost) { try { if (/[?&]bggtm=1/.test(location.search)) sessionStorage.setItem('bg_gtm_dev', '1'); devHost = sessionStorage.getItem('bg_gtm_dev') !== '1'; } catch (e) {} }
-  if (BG.GTM_ID && !devHost) {
+  // Only the production shop loads this container. Local tests stay offline.
+  if (BG.GTM_ID && location.hostname === 'shop.babygleebd.com') {
     (function (w, d, s, l, i) {
       w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
       var f = d.getElementsByTagName(s)[0], j = d.createElement(s);
